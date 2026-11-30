@@ -19,7 +19,7 @@ The terms are alphabetical, and each entry names the page that develops it. Seve
 
 ### Claim
 
-The single `<mark>` span in a memory's `<article>`: the one sentence the memory exists to state. It becomes `files.gist`, the first field of the search surface, the first disclosure line, and the span a correction targets. Exactly one per file, in the first `<p>` or `<li>`. See [The memory file format](/internals/the-memory-file-format/).
+The single `<mark>` span in a memory's `<article>`: the one sentence the memory exists to state. It becomes `files.gist`, the first field of the search surface, and the first disclosure line. Exactly one per file, in the first `<p>` or `<li>`. See [The memory file format](/internals/the-memory-file-format/).
 
 ### Code-mode
 
