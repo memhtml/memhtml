@@ -16,11 +16,11 @@
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
-    "@astrojs/starlight": "^0.43.1",
+    "@astrojs/starlight": "^0.43.2",
     "@expressive-code/plugin-collapsible-sections": "^0.44.4",
     "@expressive-code/plugin-line-numbers": "^0.44.4",
     "@memhtml/cli": "workspace:*",
-    "@tabler/icons-astro": "^3.52.0",
+    "@tabler/icons-astro": "^3.53.0",
     "astro": "^7.4.13",
     "astro-d2": "^0.14.1",
     "astro-og-canvas": "^0.13.3",
@@ -28,18 +28,18 @@
     "satteri": "^0.11.7",
     "starlight-base-path": "^0.2.1",
     "starlight-heading-badges": "^0.8.0",
-    "starlight-links-validator": "^0.27.0",
+    "starlight-links-validator": "^0.27.1",
     "starlight-llms-txt": "^0.12.0",
     "starlight-md-txt": "^0.1.0",
     "starlight-scroll-to-top": "^2.0.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@axe-core/playwright": "^4.14.0",
-    "@biomejs/biome": "2.6.8",
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "2.6.9",
     "@expo-google-fonts/tinos": "^0.4.2",
     "@types/hast": "^3.0.5",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "cspell": "^10.5.2",
     "mdast-util-to-hast": "^13.2.2",
     "playwright": "^1.65.1",
@@ -47,6 +47,6 @@
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
     "typescript": "6.0.3",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   }
 }
