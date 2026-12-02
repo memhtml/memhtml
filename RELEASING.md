@@ -9,7 +9,7 @@ Versions are cut by [release-please][rp] from Conventional Commit subjects, and 
 
 `memhtml` is the whole system. Installing it gives `memhtml` and `memhtml-mcp`, and with them the CLI, code mode, the trace indexer, the discrimination gate, and the MCP server. There is no `@memhtml/*` package on npm: every workspace package is `private`, and `npm publish` refuses a private package, so the assembled artifact is the only thing that can ship.
 
-The JS API is not part of the contract yet. The published surface is the two binaries and the JSON envelope they write. Adding an importable subpath later is a minor bump; removing one would be a major, so the cheap direction stays available.
+The JS API is not part of the contract yet. The published surface is the two binaries and the JSON envelope they write. Adding an importable subpath later is a minor bump; removing one would be a breaking change, so the cheap direction stays available.
 
 ```bash
 npm i -g memhtml     # or: npx memhtml manifest
@@ -55,7 +55,7 @@ The copies use a **directory** `from` with `to: OUT_DIR`, not a glob. A glob wit
 
 ## The normal path
 
-1. Merge Conventional Commits to `main`. `feat:` moves the minor, `fix:` the patch, and a `!` or a `BREAKING CHANGE:` footer moves the major.
+1. Merge Conventional Commits to `main`. `feat:` moves the minor, `fix:` the patch, and a `!` or a `BREAKING CHANGE:` footer marks a breaking change, which moves the minor while the version is below 1.0 (`bump-minor-pre-major` in `release-please-config.json`) and the major after.
 2. release-please opens (and keeps updating) a release PR bumping the version and writing `CHANGELOG.md`.
 3. On the release PR, click **Approve workflows to run**, then wait for `check`, `package`, and CodeQL to pass before merging. Bot-created PR runs wait for this approval.
 4. Merge that PR. release-please tags the release — `memhtml-v0.2.0`, component-prefixed because the package is named in the config — and the `publish` job in the same workflow run re-runs `pnpm check`, then `pnpm package:smoke` on the tag, then packs `dist-package/` once, publishes that tarball, and attests the release assets. A separate job uploads the verified assets to the GitHub release.

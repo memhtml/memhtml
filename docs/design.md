@@ -345,7 +345,7 @@ The gate is wired in three places: `memhtml eval discriminate` exits non-zero on
 
 Sixteen workspace packages, one published package. All sixteen are `private`, so `npm publish` refuses them, and `mise run package:assemble` bundles them into a single `memhtml` carrying two binaries, `memhtml` and `memhtml-mcp` (`tsdown.config.ts`, `scripts/package-manifest.mjs`). The layering in §1 is the shape of the source; it is not a distribution surface, and none of the fourteen libraries has a consumer outside this repository to be a surface for.
 
-**The published contract is the two binaries and their envelope**, not an import. There is no `exports` map, deliberately: declaring an entry point would promise a surface no test covers, and adding one later is a minor bump while removing one is a major, so the cheap direction stays available.
+**The published contract is the two binaries and their envelope**, not an import. There is no `exports` map, deliberately: declaring an entry point would promise a surface no test covers, and adding one later is a minor bump while removing one is a breaking change, so the cheap direction stays available.
 
 **Nothing that resolves a path at run time may be bundled with the code that resolves it.** Six things do, and after bundling the resolving module lives in `dist/`, so each asset is copied to the package root one level above:
 
