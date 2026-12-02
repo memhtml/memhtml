@@ -58,7 +58,7 @@ Two other functions arrive the same way and for the same reason. One is the `onM
 
 Every package above is `private`. `npm publish` refuses a private package, so none of them can reach a registry, and one assembled `memhtml` is published instead — carrying two binaries, `memhtml` and `memhtml-mcp`. The layering on this page is the shape of the SOURCE. It is not a distribution surface, and the fourteen libraries had no consumer outside this repository to be a surface for.
 
-The published contract is the two binaries and the JSON envelope they write. The package declares no `exports` map, deliberately: an entry point is a promise, adding one later is a minor version bump, and removing one is a major, so the reversible direction is the one left open.
+The published contract is the two binaries and the JSON envelope they write. The package declares no `exports` map, deliberately: an entry point is a promise, adding one later is a minor version bump, and removing one is a breaking change, so the reversible direction is the one left open.
 
 Assembly bundles them with [tsdown](https://tsdown.dev) and copies out the files that cannot be bundled. Two things resolve a path from their own module location at run time, the index's two migration directories and the CLI's `guest/corpus.mjs`, and after bundling that location is `dist/`, so each is copied to the package root one level above it. Two dependencies additionally stay outside the bundle because their FILES are read rather than imported: `node-html-parser`, read as bytes into the QuickJS guest that [code-mode](/internals/the-envelope-contract/) runs, and `highlight.js`, loaded through `createRequire` on the first language detection.
 
