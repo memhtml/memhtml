@@ -371,7 +371,7 @@ mise run check      # the definition of done: lint, lint:repo, lint:md, typechec
 
 CI runs that same `mise run check`, so the gate cannot drift from the one you run locally. Every task delegates to the pnpm script underneath it, and turbo owns the task graph and the cache. No mise task declares `sources` or `outputs`, because mise decides freshness by mtime and turbo by content hash, so a mise-level skip would preempt turbo's per-package hashing.
 
-`check` includes the discrimination gate in fake mode, so a change that degrades retrieval fails the build. Tests run against a real temp-dir git repo and a real SQLite database with the shipped migrations. Fakes are limited to the two edges that reach the network, the embedder and the model, because a stateless fake verifies the shape of a call and misses the state semantics behind it, which is where the defects in this system have actually lived.
+`check` includes the discrimination gate in fake mode, so a change that degrades retrieval fails the build. Tests run against a real temp-dir git repo and a real SQLite database with the shipped migrations, because a stateless fake verifies the shape of a call and misses the state semantics behind it, which is where the defects in this system have actually lived. The embedder and the model, the edges that reach the network, are faked.
 
 | Command                     | Delegates to            | What it runs                                                                   |
 | --------------------------- | ----------------------- | ------------------------------------------------------------------------------ |
