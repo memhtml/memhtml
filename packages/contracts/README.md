@@ -1,6 +1,6 @@
 `@memhtml/contracts`: schemas, enums, errors, and path algebra. Zero I/O.
 
-This is the innermost workspace package: it imports only `effect`, and every other package imports it. It holds the words the rest of the system agrees on. The closed vocabularies say what a memory can be. The path algebra says where one lives in the tree. The edge model says how one memory points at another. The slug rules say how a title becomes a filename. The tagged errors say how an operation can fail.
+This is the innermost workspace package: it imports only `effect`, and every other package under `packages/` except `@memhtml/telemetry` depends on it. It holds the words the rest of the system agrees on. The closed vocabularies say what a memory can be. The path algebra says where one lives in the tree. The edge model says how one memory points at another. The slug rules say how a title becomes a filename. The tagged errors say how an operation can fail.
 
 ## Modules
 
