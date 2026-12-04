@@ -335,7 +335,7 @@ $MEMHTML_ROOT/                        # its own git repo, one global memory stor
 
 ## Packages
 
-The layering is strict and TypeScript project references enforce it. `@memhtml/contracts` and `@memhtml/domain` import `effect` and nothing else, and a test reads `domain`'s own `dist` to confirm it names no database driver, no SDK, and no `node:fs`.
+The layering is strict: pnpm links into a package only the workspace packages its manifest declares, so an undeclared import fails `typecheck`. `@memhtml/contracts` and `@memhtml/domain` import nothing but `effect` at run time, and a test reads `domain`'s own `dist` to confirm it names no database driver, no SDK, and no `node:fs`.
 
 None of them is published. Every workspace package is `private`, and `mise run package:assemble` bundles the libraries and the binary-bearing apps into the single `memhtml` package that carries the two binaries — the docs site and the integration-test harness stay outside the bundle (`tsdown.config.ts` names the exact set). The table below is a map of the source, not a list of things to install. `RELEASING.md` covers how the artifact is built and what must stay outside the bundle.
 
@@ -347,7 +347,7 @@ None of them is published. Every workspace package is `private`, and `mise run p
 | `@memhtml/store`        | The git-backed file store. One commit per operation, typed conflicts.           |
 | `@memhtml/index`        | SQLite schema, the git-driven indexer, four-arm RRF retrieval, the state plane. |
 | `@memhtml/traces`       | Streaming JSONL parser over `~/.claude`, with a size+mtime+offset watermark.    |
-| `@memhtml/llm`          | Bedrock: Cohere embeddings and forced-tool structured output.                   |
+| `@memhtml/llm`          | Cohere embeddings and structured output, over Bedrock or an LLM proxy.          |
 | `@memhtml/eval`         | The fixture corpus generator and the refusable discrimination gate.             |
 | `@memhtml/head`         | One corpus version in memory: indexes, overlays, search, and the head gate.     |
 | `@memhtml/session`      | Session logs, validation, the commit path, and the checkout lock.               |
