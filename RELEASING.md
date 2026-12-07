@@ -9,7 +9,7 @@ Versions are cut by [release-please][rp] from Conventional Commit subjects, and 
 
 `memhtml` is the whole system. Installing it gives `memhtml` and `memhtml-mcp`, and with them the CLI, code mode, the trace indexer, the discrimination gate, and the MCP server. There is no `@memhtml/*` package on npm: every workspace package is `private`, and `npm publish` refuses a private package, so the assembled artifact is the only thing that can ship.
 
-The JS API is not part of the contract yet. The published surface is the two binaries and the JSON envelope they write. Adding an importable subpath later is a minor bump; removing one would be a major, so the cheap direction stays available.
+The JS API is not part of the contract yet. The published surface is the two binaries and the JSON envelope they write. Adding an importable subpath later is a minor bump; removing one would be a breaking change, so the cheap direction stays available.
 
 ```bash
 npm i -g memhtml     # or: npx memhtml manifest
@@ -21,16 +21,16 @@ npm i -g memhtml     # or: npx memhtml manifest
 
 [td]: https://tsdown.dev
 
-The fourteen `@memhtml/*` packages are the bundle. **Every real dependency stays external**, and two of them must, because their FILES are read rather than imported:
+The sixteen `@memhtml/*` packages, fourteen libraries and the two apps, are the bundle. **Every real dependency stays external**, and two of them must, because their FILES are read rather than imported:
 
 | What               | How it resolves                                              | Consequence                             |
 | ------------------ | ------------------------------------------------------------ | --------------------------------------- |
-| `node-html-parser` | `createRequire().resolve()`, then read as BYTES into QuickJS | inlined, code mode has no file to read  |
+| `node-html-parser` | `createRequire().resolve()`, then read as UTF-8 into QuickJS | inlined, code mode has no file to read  |
 | `highlight.js`     | `createRequire()` on the first detection                     | inlined, language detection cannot load |
 
 Externals are derived from the workspace manifests, as patterns that also match **subpaths**. A bare name is not enough: this repo imports `effect/ai`, `effect/http`, `effect/observability` and `@effect/platform-node`'s subpaths, and externalizing only `"effect"` inlined the rest and took `memhtml-mcp.mjs` from 192 kB to 1.45 MB with no warning — tsdown's bundled-dependency hint reports top-level names, so it stayed silent.
 
-Five things resolve a path from their own module location at run time, and after bundling that location is `dist/`. So each is copied to the **package root**, one level above the bundle, which is exactly where `../migrations` and `../guest` land from a module in `dist/`:
+Six paths are resolved from the reading module's own location at run time (`docs/design.md` §14 lists all six), and after bundling that location is `dist/`. So each is copied to the **package root**, one level above the bundle, which is exactly where `../migrations` and `../guest` land from a module in `dist/`. The table shows three of the six:
 
 | Asset                              | Resolved by                                 | Copied from       |
 | ---------------------------------- | ------------------------------------------- | ----------------- |
@@ -55,7 +55,7 @@ The copies use a **directory** `from` with `to: OUT_DIR`, not a glob. A glob wit
 
 ## The normal path
 
-1. Merge Conventional Commits to `main`. `feat:` moves the minor, `fix:` the patch, and a `!` or a `BREAKING CHANGE:` footer moves the major.
+1. Merge Conventional Commits to `main`. `feat:` moves the minor, `fix:` the patch, and a `!` or a `BREAKING CHANGE:` footer marks a breaking change, which moves the minor while the version is below 1.0 (`bump-minor-pre-major` in `release-please-config.json`) and the major after.
 2. release-please opens (and keeps updating) a release PR bumping the version and writing `CHANGELOG.md`.
 3. On the release PR, click **Approve workflows to run**, then wait for `check`, `package`, and CodeQL to pass before merging. Bot-created PR runs wait for this approval.
 4. Merge that PR. release-please tags the release — `memhtml-v0.2.0`, component-prefixed because the package is named in the config — and the `publish` job in the same workflow run re-runs `pnpm check`, then `pnpm package:smoke` on the tag, then packs `dist-package/` once, publishes that tarball, and attests the release assets. A separate job uploads the verified assets to the GitHub release.
@@ -72,7 +72,7 @@ The retry requires a tag ref and derives the release tag from that event's `gith
 
 This exists because the first real release failed that way: the publish job had no mise, so the `d2` binary was absent, and the docs build inside `pnpm check` died in `astro:config:setup` — nothing to do with the bytes being published.
 
-The version lives in **seventeen** places and release-please updates all of them from the one root manifest: the root `package.json`, the fourteen workspace manifests via `json` extra-files, and two source constants carrying an `x-release-please-version` comment on the version's own line (`apps/cli/src/commands.ts` `buildManifest`, `apps/mcp/src/server.ts` `SERVER_VERSION`). The generic updater is a per-line substring match, so those comments must stay on the version's line.
+The version lives in **nineteen** places and release-please updates all of them from the one root manifest: the root `package.json`, the manifests of the sixteen bundled packages via `json` extra-files, and two source constants carrying an `x-release-please-version` comment on the version's own line (`apps/cli/src/commands.ts` `buildManifest`, `apps/mcp/src/server.ts` `SERVER_VERSION`). The generic updater is a per-line substring match, so those comments must stay on the version's line.
 
 The workspace manifests still move even though none of them publishes and the bundle carries none of them. Keeping them in lockstep is bookkeeping, not a runtime requirement: a reader who opens `packages/index/package.json` sees which release that code belongs to, and a version that never moved would read as an unreleased package rather than as a private one.
 
@@ -110,7 +110,7 @@ Read it top to bottom: GitHub issued the OIDC token (`200`, so `id-token: write`
 #    memhtml org. Transfer it afterwards if org ownership is wanted:
 #      npm owner add memhtml-org-member memhtml
 
-# 1. Land the release PR so the tag and all seventeen version sites agree, then check out the tag
+# 1. Land the release PR so the tag and every version site agree, then check out the tag
 #    and assemble from it. The bytes that get published have to be the bytes that were released.
 git checkout memhtml-v0.2.0 && pnpm install --frozen-lockfile
 pnpm package:smoke            # assembles, lints, and proves the artifact works

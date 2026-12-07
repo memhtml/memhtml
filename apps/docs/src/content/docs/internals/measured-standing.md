@@ -26,10 +26,10 @@ Where a gap within one row is large, the columns do support a claim about order 
 
 The git tree as the record of facts, plus a rebuildable index, absorbed a bulk ingest of 18k memories in minutes. The retrieval stack found one-fact memories reliably at every store size tested, from 26KB to 1.1MB.
 
-Both are properties of the shape described in [Packages and dependency direction](/internals/packages-and-dependency-direction/) and [The index](/internals/the-index/) rather than of a tuning pass, which is why they are recorded here rather than in a changelog.
+Both are properties of the shape described in [The index](/internals/the-index/) and [Four-arm retrieval](/internals/four-arm-retrieval/) rather than of a tuning pass, which is why they are recorded here rather than in a changelog.
 
 ## 4. What gates a change
 
-They do not gate anything. The number that decides whether a change ships is the discrimination gate (`packages/eval/src/discriminate.ts::discriminate`), which runs on every check, and which refuses on a single inversion regardless of any aggregate. See [Testing posture](/internals/testing-posture/).
+The benchmark numbers in section 1 do not gate anything. `mise run check` runs the discrimination gate (`packages/eval/src/discriminate.ts::discriminate`) in fake mode as its `test:eval` task (`packages/eval/eval/discriminate.test.ts`). One inversion fails the run whatever its mean reciprocal rank says (`packages/eval/src/discriminate.ts::summarize`). See [Testing posture](/internals/testing-posture/).
 
-A benchmark score measures one configuration against a corpus someone else designed. The gate measures whether this retrieval stack can still tell a fact from its own negation, and only the gate can fail a build.
+A benchmark score measures one configuration against a corpus someone else designed. The gate generates its own corpus and requires every probe to rank its target above every wrong-fact control derived from that target (`packages/eval/src/controls.ts::deriveControl`), and its verdict, not a benchmark score, is the one this project ships on.

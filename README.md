@@ -335,7 +335,7 @@ $MEMHTML_ROOT/                        # its own git repo, one global memory stor
 
 ## Packages
 
-The layering is strict and TypeScript project references enforce it. `@memhtml/contracts` and `@memhtml/domain` import `effect` and nothing else, and a test reads `domain`'s own `dist` to confirm it names no database driver, no SDK, and no `node:fs`.
+The layering is strict: pnpm links into a package only the workspace packages its manifest declares, so an undeclared import fails `typecheck`. `@memhtml/contracts` and `@memhtml/domain` import nothing but `effect` at run time, and a test reads `domain`'s own `dist` to confirm it names no database driver, no SDK, and no `node:fs`.
 
 None of them is published. Every workspace package is `private`, and `mise run package:assemble` bundles the libraries and the binary-bearing apps into the single `memhtml` package that carries the two binaries — the docs site and the integration-test harness stay outside the bundle (`tsdown.config.ts` names the exact set). The table below is a map of the source, not a list of things to install. `RELEASING.md` covers how the artifact is built and what must stay outside the bundle.
 
@@ -347,7 +347,7 @@ None of them is published. Every workspace package is `private`, and `mise run p
 | `@memhtml/store`        | The git-backed file store. One commit per operation, typed conflicts.           |
 | `@memhtml/index`        | SQLite schema, the git-driven indexer, four-arm RRF retrieval, the state plane. |
 | `@memhtml/traces`       | Streaming JSONL parser over `~/.claude`, with a size+mtime+offset watermark.    |
-| `@memhtml/llm`          | Bedrock: Cohere embeddings and forced-tool structured output.                   |
+| `@memhtml/llm`          | Cohere embeddings and structured output, over Bedrock or an LLM proxy.          |
 | `@memhtml/eval`         | The fixture corpus generator and the refusable discrimination gate.             |
 | `@memhtml/head`         | One corpus version in memory: indexes, overlays, search, and the head gate.     |
 | `@memhtml/session`      | Session logs, validation, the commit path, and the checkout lock.               |
@@ -371,7 +371,7 @@ mise run check      # the definition of done: lint, lint:repo, lint:md, typechec
 
 CI runs that same `mise run check`, so the gate cannot drift from the one you run locally. Every task delegates to the pnpm script underneath it, and turbo owns the task graph and the cache. No mise task declares `sources` or `outputs`, because mise decides freshness by mtime and turbo by content hash, so a mise-level skip would preempt turbo's per-package hashing.
 
-`check` includes the discrimination gate in fake mode, so a change that degrades retrieval fails the build. Tests run against a real temp-dir git repo and a real SQLite database with the shipped migrations. Fakes are limited to the two edges that reach the network, the embedder and the model, because a stateless fake verifies the shape of a call and misses the state semantics behind it, which is where the defects in this system have actually lived.
+`check` includes the discrimination gate in fake mode, so a change that degrades retrieval fails the build. Tests run against a real temp-dir git repo and a real SQLite database with the shipped migrations, because a stateless fake verifies the shape of a call and misses the state semantics behind it, which is where the defects in this system have actually lived. The embedder and the model, the edges that reach the network, are faked.
 
 | Command                     | Delegates to            | What it runs                                                                   |
 | --------------------------- | ----------------------- | ------------------------------------------------------------------------------ |
