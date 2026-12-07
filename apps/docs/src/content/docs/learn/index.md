@@ -29,7 +29,7 @@ The operations pages are task-shaped how-tos, one per section of the runbook. Th
 | [Migrate to 0.16](/learn/operations/migrate-to-0-16/)                             | What 0.16 removed, what replaces it, and the order to upgrade in                           |
 | [Rebuild the index](/learn/operations/rebuild-the-index/)                         | When `update` is not enough, and how to clear a vector-space mismatch                      |
 | [Preserve the state plane](/learn/operations/preserve-the-state-plane/)           | The one set of facts the git tree cannot reproduce                                         |
-| [Check the discrimination gate](/learn/operations/check-the-discrimination-gate/) | The gated number that says whether retrieval still tells a fact from its own negation      |
+| [Check the discrimination gate](/learn/operations/check-the-discrimination-gate/) | Whether retrieval still ranks every fact above the wrong-fact twins derived from it        |
 | [Audit and publish the corpus](/learn/operations/audit-and-publish-the-corpus/)   | Every `memhtml doctor` finding and its fix                                                 |
 | [Index session transcripts](/learn/operations/index-session-transcripts/)         | The trace plane, and the firewall between it and memory retrieval                          |
 | [Diagnose poor retrieval](/learn/operations/diagnose-poor-retrieval/)             | Where to look when nothing errors and the answers are wrong                                |
