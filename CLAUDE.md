@@ -73,7 +73,7 @@ contracts ← integrations ← apps/cli
 
 `@memhtml/contracts` imports only `effect`. `@memhtml/domain`'s purity is a **test**, not a convention: `packages/domain/tests/layering.test.ts` reads the emitted `dist/*.js` and fails on any import but `effect` or a relative path, and on forbidden names that include `node:sqlite`, `@aws-sdk`, and `node:fs`; `packages/html/tests/layering.test.ts` holds `@memhtml/html` to its permitted imports the same way. `apps/mcp` depends on `@memhtml/cli` rather than re-composing services, so there is one answer to which database, which git root, which vector space.
 
-There is exactly one composition root: `layerApp` in `apps/cli/src/api-layer.ts`. The design's single dependency cycle is broken there — the store needs a SQL lookup for content dedup and `@memhtml/store` is SQL-free, so the lookup arrives as an injected function.
+`layerApp` in `apps/cli/src/api-layer.ts` is the composition root that wires the store and the index. The design's single dependency cycle is broken there: the store needs a SQL lookup for content dedup and `@memhtml/store` is SQL-free, so the lookup arrives as an injected function. The `session`, `head`, and `curate` commands never build it (`apps/cli/src/run.ts::isV2Command`).
 
 ### The contract surface
 

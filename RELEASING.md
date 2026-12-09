@@ -21,7 +21,7 @@ npm i -g memhtml     # or: npx memhtml manifest
 
 [td]: https://tsdown.dev
 
-The sixteen `@memhtml/*` packages, fourteen libraries and the two apps, are the bundle. **Every real dependency stays external**, and two of them must, because their FILES are read rather than imported:
+Sixteen of the `@memhtml/*` packages, fourteen libraries and two apps, are the bundle. **Every real dependency stays external**, and two of them must, because their FILES are read rather than imported:
 
 | What               | How it resolves                                              | Consequence                             |
 | ------------------ | ------------------------------------------------------------ | --------------------------------------- |
