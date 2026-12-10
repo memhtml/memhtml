@@ -34,7 +34,7 @@
     "effect": "catalog:",
     "publint": "0.3.25",
     "tsdown": "0.23.8",
-    "turbo": "2.11.13",
+    "turbo": "2.11.14",
     "typescript": "7.0.2"
   }
 }
