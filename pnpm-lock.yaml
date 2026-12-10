@@ -7,17 +7,17 @@ settings:
 catalogs:
   default:
     '@effect/platform-node':
-      specifier: 4.1.4
-      version: 4.1.4
+      specifier: 4.2.1
+      version: 4.2.1
     '@effect/platform-node-shared':
-      specifier: 4.1.4
-      version: 4.1.4
+      specifier: 4.2.1
+      version: 4.2.1
     '@effect/vitest':
-      specifier: 4.1.4
-      version: 4.1.4
+      specifier: 4.2.1
+      version: 4.2.1
     effect:
-      specifier: 4.1.4
-      version: 4.1.4
+      specifier: 4.2.1
+      version: 4.2.1
     fast-check:
       specifier: 4.11.0
       version: 4.11.0
@@ -35,7 +35,7 @@ importers:
         version: 2.6.10
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
       publint:
         specifier: 0.3.25
         version: 0.3.25
@@ -53,10 +53,10 @@ importers:
     dependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(redis@6.2.1)
+        version: 4.2.1(effect@4.2.1)(redis@6.2.1)
       '@effect/platform-node-shared':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)
+        version: 4.2.1(effect@4.2.1)
       '@memhtml/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -101,7 +101,7 @@ importers:
         version: link:../../packages/traces
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
       just-bash:
         specifier: 3.4.2
         version: 3.4.2(supports-color@10.2.2)
@@ -117,7 +117,7 @@ importers:
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/ms':
         specifier: 2.1.0
         version: 2.1.0
@@ -235,10 +235,10 @@ importers:
     dependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(redis@6.2.1)
+        version: 4.2.1(effect@4.2.1)(redis@6.2.1)
       '@effect/platform-node-shared':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)
+        version: 4.2.1(effect@4.2.1)
       '@memhtml/cli':
         specifier: workspace:*
         version: link:../cli
@@ -268,14 +268,14 @@ importers:
         version: link:../../packages/traces
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.10
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -290,14 +290,14 @@ importers:
     dependencies:
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.10
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -348,7 +348,7 @@ importers:
         version: 7.0.178(zod@4.6.7)
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
       graphology:
         specifier: 0.26.0
         version: 0.26.0(graphology-types@0.24.8)
@@ -370,7 +370,7 @@ importers:
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -388,14 +388,14 @@ importers:
         version: link:../contracts
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.10
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -431,14 +431,14 @@ importers:
         version: link:../store
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.10
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -465,14 +465,14 @@ importers:
         version: link:../store
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.10
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@memhtml/eval':
         specifier: workspace:*
         version: link:../eval
@@ -496,7 +496,7 @@ importers:
         version: link:../contracts
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
       highlight.js:
         specifier: 11.11.2
         version: 11.11.2
@@ -509,7 +509,7 @@ importers:
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -539,14 +539,14 @@ importers:
         version: link:../llm
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.10
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@memhtml/store':
         specifier: workspace:*
         version: link:../store
@@ -570,7 +570,7 @@ importers:
         version: link:../contracts
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
       jsonc-parser:
         specifier: 3.3.1
         version: 3.3.1
@@ -580,7 +580,7 @@ importers:
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -604,14 +604,14 @@ importers:
         version: link:../contracts
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.10
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -635,7 +635,7 @@ importers:
         version: link:../html
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
       proper-lockfile:
         specifier: 4.1.2
         version: 4.1.2
@@ -648,7 +648,7 @@ importers:
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -678,7 +678,7 @@ importers:
         version: 21.2.0
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
       write-file-atomic:
         specifier: 8.0.0
         version: 8.0.0
@@ -688,7 +688,7 @@ importers:
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -715,7 +715,7 @@ importers:
         version: link:../html
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
       proper-lockfile:
         specifier: 4.1.2
         version: 4.1.2
@@ -725,7 +725,7 @@ importers:
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -743,14 +743,14 @@ importers:
     dependencies:
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.10
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -771,14 +771,14 @@ importers:
         version: link:../index
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.10
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -835,14 +835,14 @@ importers:
         version: link:../packages/traces
       effect:
         specifier: 'catalog:'
-        version: 4.1.4
+        version: 4.2.1
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.10
         version: 2.6.10
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -1672,23 +1672,23 @@ packages:
   '@d2lang/d2@0.1.34':
     resolution: {integrity: sha512-35m2DaRUgeBy1cFbF9XEGIuaN/pMWrqkJtGj/tsq7OrU4N8degbY80Js7Mw7UeuE+fwGpxdZaGckEUVOPAj7CA==}
 
-  '@effect/platform-node-shared@4.1.4':
-    resolution: {integrity: sha512-DWdfphHGOFJNj/mYadgpT3jIm8aRXDcPrQiGXFBH4p2H4XmA7iYMrPsI8NxVgZ7kNX0q1+FGJZJama0tINHRAg==}
+  '@effect/platform-node-shared@4.2.1':
+    resolution: {integrity: sha512-c2dtjIuXQZ9O5NfizsFnV5ecIDGx/AekcS8dMXT1WVAf+hreBypVyYnpWYjkKqCxaJUqBfFkByJWsm8yruzsMQ==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.1.4
+      effect: ^4.2.1
 
-  '@effect/platform-node@4.1.4':
-    resolution: {integrity: sha512-h7QExTPq/RfYtHP/8tMlgfBvqYsuJKhxfkU6w0+NaF/ihqQ8Y3GH9t28ltupQjoqMM7P6W5gy8rOji7F0qVrmg==}
+  '@effect/platform-node@4.2.1':
+    resolution: {integrity: sha512-CnhbuIoM8oxEzgsRznv7cCyaQtN8XBMoDuUtd7z/V759GlJOBZccu6L84Su5LQb+i1ywoZQ+K2laF8ZX9v7rHQ==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.1.4
+      effect: ^4.2.1
       redis: '>=5.1.0 <7.0.0'
 
-  '@effect/vitest@4.1.4':
-    resolution: {integrity: sha512-AKpZ6zKihCRhY7hDbiQ2yp/krw+afIkxDRjFMwwzMiyhd0iYk0WaHa9J6GGC7TUF/C7HP2dZyMVq5xC0Qm/2/g==}
+  '@effect/vitest@4.2.1':
+    resolution: {integrity: sha512-7F/u/v1xbegPssiyTjGUzpFe2U0V/+jJ4I0KgPPjdc4HNHb35fDPJBWd57Ok8GdT2EDF9n8DIa6EHMcFCCFQfg==}
     peerDependencies:
-      effect: ^4.1.4
+      effect: ^4.2.1
       vitest: '>=5.0.0 <6.0.0'
 
   '@emmetio/abbreviation@2.3.3':
@@ -3211,8 +3211,8 @@ packages:
       oxc-resolver:
         optional: true
 
-  effect@4.1.4:
-    resolution: {integrity: sha512-Tgrv/9FN+TZYyOn8XSli+fVqAfwDrDAkiX5Uu9vztINb675VTQdhD0gWI5Kzvhlh9QqzjZvw72iugqw5pwoghQ==}
+  effect@4.2.1:
+    resolution: {integrity: sha512-8iAVVp7ERkoZ/UnvdLryTMv84qJZTdcBHDJgKuPWsfZNrIvcE+otuWtFeEXvobvCmJqoJ++V18Va7ZjNbF2+xw==}
 
   emmet@2.4.11:
     resolution: {integrity: sha512-23QPJB3moh/U9sT4rQzGgeyyGIrcM+GH5uVYg2C6wZIxAIJq7Ng3QLT79tl8FUwDXhyq9SusfknOrofAKqvgyQ==}
@@ -4642,6 +4642,10 @@ packages:
     resolution: {integrity: sha512-8Mx+uNKKER2bA4AdtedkqRbwUCIJFr2nJckXRe5yrDqzePqwLP7VNcctN8/XdmDSbF7mS+jJKIszlL+vbam1VA==}
     engines: {node: '>=22.19.0'}
 
+  undici@8.14.1:
+    resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
+    engines: {node: '>=22.19.0'}
+
   unified@11.0.5:
     resolution: {integrity: sha512-xKvGhPWw3k84Qjh8bI3ZeJjqnyadK+GEFtazSfZv/rKeTkTjOJho6mFqh2SM96iIcZokxiOpg78GazTSg8+KHA==}
 
@@ -6026,28 +6030,28 @@ snapshots:
 
   '@d2lang/d2@0.1.34': {}
 
-  '@effect/platform-node-shared@4.1.4(effect@4.1.4)':
+  '@effect/platform-node-shared@4.2.1(effect@4.2.1)':
     dependencies:
       '@types/ws': 8.18.2
-      effect: 4.1.4
+      effect: 4.2.1
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.2.1)':
+  '@effect/platform-node@4.2.1(effect@4.2.1)(redis@6.2.1)':
     dependencies:
-      '@effect/platform-node-shared': 4.1.4(effect@4.1.4)
-      effect: 4.1.4
+      '@effect/platform-node-shared': 4.2.1(effect@4.2.1)
+      effect: 4.2.1
       redis: 6.2.1
-      undici: 8.12.4
+      undici: 8.14.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/vitest@4.1.4(effect@4.1.4)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))':
+  '@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))':
     dependencies:
-      effect: 4.1.4
+      effect: 4.2.1
       vitest: 5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
 
   '@emmetio/abbreviation@2.3.3':
@@ -7421,7 +7425,7 @@ snapshots:
 
   dts-resolver@3.0.0: {}
 
-  effect@4.1.4: {}
+  effect@4.2.1: {}
 
   emmet@2.4.11:
     dependencies:
@@ -9421,6 +9425,8 @@ snapshots:
   undici@7.30.1: {}
 
   undici@8.12.4: {}
+
+  undici@8.14.1: {}
 
   unified@11.0.5:
     dependencies:
