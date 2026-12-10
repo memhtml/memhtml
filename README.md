@@ -366,7 +366,7 @@ None of them is published. Every workspace package is `private`, and `mise run p
 ```bash
 mise install        # node 24, pnpm 11.21.0, lefthook, scanners, from mise.lock
 mise run install    # dependencies from the lockfile + the git hooks
-mise run check      # the definition of done: lint, lint:repo, lint:md, typecheck, tests, integration, eval, a11y, budget
+mise run check      # the definition of done: lint, lint:repo, lint:md, docs:citations, typecheck, tests, integration, eval, a11y
 ```
 
 CI runs that same `mise run check`, so the gate cannot drift from the one you run locally. Every task delegates to the pnpm script underneath it, and turbo owns the task graph and the cache. No mise task declares `sources` or `outputs`, because mise decides freshness by mtime and turbo by content hash, so a mise-level skip would preempt turbo's per-package hashing.
@@ -382,7 +382,7 @@ CI runs that same `mise run check`, so the gate cannot drift from the one you ru
 | `mise run test`             | `pnpm test`             | every package's unit and property suites                                       |
 | `mise run test:integration` | `pnpm test:integration` | the cross-package contracts over a real repo and a real database               |
 | `mise run test:eval`        | `pnpm test:eval`        | the discrimination gate (fake mode)                                            |
-| `mise run test:a11y`        | `pnpm test:a11y`        | WCAG 2.2 AA over the built docs site, in a real browser                        |
+| `mise run test:a11y`        | `pnpm test:a11y`        | the browser tier: WCAG 2.2 AA and layout shift on pages of the built docs site |
 | `mise run gen:fixture`      | `pnpm gen:fixture`      | write a browsable fixture corpus (pure function of a seed and a day)           |
 | `mise run agents-doc`       | none                    | regenerate `AGENTS.md` from the built CLI's own table                          |
 | `mise run security`         | none                    | osv-scanner + semgrep + betterleaks + syft/grype + trivy, SARIF into `.sarif/` |

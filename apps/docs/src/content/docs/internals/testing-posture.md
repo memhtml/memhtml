@@ -1,6 +1,6 @@
 ---
 title: Testing posture
-description: A real driver and a real git binary, fakes for the embedder and the model, property tests over the pure packages, and a quality gate that refuses on one inversion.
+description: A real driver and a real git binary, fakes for the embedder and the model, property tests, and a quality gate that refuses on one inversion.
 ---
 
 ## 1. Real driver, real git
@@ -11,7 +11,7 @@ A fake driver would verify the shape of the calls and miss every constraint the 
 
 The embedder and the model, the edges that reach the network, are faked: a deterministic hash-seeded embedder whose cosine relations are a pure function of the text (`packages/eval/src/harness.ts::fakeEmbedder`, `packages/eval/src/harness.ts::fakeVector`), a failing embedder for exercising the degraded path (`packages/eval/src/harness.ts::failingEmbedder`), and a scripted model built on the AI SDK's mock model (`packages/curator/src/fake-model.ts::fakeCuratorModel`). Each is an ordinary in-process object that takes the place of the real client. Tests of the network clients themselves hand them a loopback server, an injected `fetch` or a recording client, and some tests wrap the real git, or stub one service, to make a single step fail or stall.
 
-## 2. Property tests over the pure packages
+## 2. Property tests
 
 `fast-check` covers `@memhtml/domain` and `@memhtml/html`, and the other packages that use it include `@memhtml/contracts`, `@memhtml/index`, `@memhtml/head`, `@memhtml/session` and `@memhtml/snapshot`. The assertions that carry the most weight:
 
@@ -62,3 +62,13 @@ Four failure modes have each cost real debugging time here, and each is now a ru
 `tests-integration` runs with file parallelism off and a long timeout (`tests-integration/vitest.config.ts`), because many of its suites initialize a git repository and open a database on disk. That cost buys state semantics across successive calls, which a fake cannot give.
 
 Every defect this system has had in that class was green under a stateless fake and red against the real adapter. The list so far is a bare `SET` in a pool configure callback, a resolve-then-read join that came back empty against a real database, and a queue contaminated by a neighbor's rows. Each fix was regression-locked by a test proven to fail on the bug.
+
+## 6. The docs site and its browser tier
+
+The docs site has its own suites under `apps/docs/tests`, in two tiers. The default tier (`apps/docs/vitest.config.ts`) runs in the `test` task once the site is built and typechecked (`turbo.json`). Its checks include a scan of the built HTML pages, the `.md` twins and the llms bundles for denied terms (`apps/docs/tests/built-site.test.ts`), resolution of internal links and fragments on the built pages (`apps/docs/tests/internal-links.test.ts`), and a case that `astro check` refuses a type error the build accepts (`apps/docs/tests/typecheck-gate.test.ts`).
+
+The suites that launch a browser are `apps/docs/tests/a11y.test.ts` and `apps/docs/tests/layout-stability.test.ts`. They are the browser tier: a config of their own with file parallelism off (`apps/docs/vitest.a11y.config.ts`), run by the `test:a11y` task, which the repository-wide check includes (`package.json`). Each serves `apps/docs/dist` on a loopback port and drives Chromium through Playwright over `apps/docs/src/gates.ts::AUDITED_PAGES`, a fixed list, not the whole site.
+
+The accessibility suite runs axe with `apps/docs/tests/a11y.test.ts::AXE_OPTIONS` and fails on a violation outside the declared baseline (`apps/docs/src/gates.ts::KNOWN_A11Y_FAILURES`) or a baseline entry that no longer fails. The layout suite sums each page's layout shifts from before load until a wait after the network goes idle, sets aside those a declared entry covers (`apps/docs/src/gates.ts::KNOWN_LAYOUT_SHIFTS`), and fails unless the rest total less than `apps/docs/src/gates.ts::LAYOUT_SHIFT_CEILING`.
+
+The accessibility suite also records a decision: a third-party rule can be nondeterministic, and a blocking gate cannot hold one. The axe rule `scrollable-region-focusable` is switched off in `apps/docs/tests/a11y.test.ts::AXE_OPTIONS`, and its criterion is covered by a probe that reads the geometry itself (`apps/docs/tests/a11y.test.ts::scrollableRegions`): an element in a page's rendered Markdown content that scrolls and whose content overflows it must carry a non-negative `tabindex` or contain a focusable element. The same file adds further probes of its own, which include one for a focused element whose top edge sits under a fixed or sticky element (`apps/docs/tests/a11y.test.ts::obscuredFocus`).
