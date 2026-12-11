@@ -10,7 +10,7 @@ Read first, in this order: `README.md` (the system in one page), `docs/design.md
 
 `mise` is the command surface — `mise run check` is the definition of done, and it is exactly what CI runs, so the gate cannot drift from the local one. It resolves to `pnpm check` → `turbo run lint lint:repo lint:md docs:citations typecheck test test:integration test:eval test:a11y`, and it is credential-free by construction (eval defaults to `--mode fake`; integration sets `MEMHTML_EMBED=off` / `MEMHTML_LLM=off` itself; the browser tier reads `apps/docs/dist` over a loopback static server).
 
-The browser tier needs a Chromium, which nothing fetches implicitly — Playwright 1.62 ships no install script. `mise run install` ends with `mise run browsers`, and CI runs that step behind a cache of `~/.cache/ms-playwright`. The binary is Chrome for Testing, which axe drives through Playwright.
+The browser tier needs a Chromium, which `pnpm install` does not fetch: Playwright ships no install script. `mise run install` ends with `mise run browsers`, and the CI check workflow runs that step behind a cache of `~/.cache/ms-playwright` (`.github/workflows/check.yml`). The step runs `playwright install chromium`, and axe drives that Chromium through Playwright.
 
 Every mise task is a thin delegation to the pnpm script under it. **turbo owns the task graph and the cache**; no mise task carries `sources`/`outputs`, because mise judges freshness by mtime and turbo by content hash, and a mise-level skip would preempt turbo's per-package hashing. Do not re-express `turbo.json` as mise `depends` — it runs in parallel (`jobs = 8`) and would race the build-before-integration ordering.
 
