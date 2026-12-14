@@ -61,7 +61,7 @@
     "@biomejs/biome": "2.6.10",
     "@effect/vitest": "catalog:",
     "@types/ms": "2.1.0",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "fast-check": "catalog:",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
