@@ -33,7 +33,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@effect/vitest": "catalog:",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/proper-lockfile": "4.1.4",
     "@types/write-file-atomic": "4.0.3",
     "fast-check": "catalog:",
