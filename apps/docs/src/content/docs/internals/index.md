@@ -46,7 +46,7 @@ The chapters run in dependency order: the layers first, then the paths through t
 | [The index plane and the state plane](/internals/index-plane-and-state-plane/)     | What git cannot reproduce, and the byte-stable sidecar that saves its access table             |
 | [The trace indexer](/internals/the-trace-indexer/)                                 | A read-only index over session transcripts, and the table-name firewall around it              |
 | [Concurrency and conflicts](/internals/concurrency-and-conflicts/)                 | Git as the concurrency mechanism, the checkout lock, and `rebase-needed`                       |
-| [The envelope contract](/internals/the-envelope-contract/)                         | One JSON envelope, append-only codes, the tool surface and its forced choices                  |
+| [The envelope contract](/internals/the-envelope-contract/)                         | One envelope, three exit codes, codes append-only by rule, the tool surface and its guidance   |
 | [The extension contract](/internals/the-extension-contract/)                       | The five open axes a consumer models its domain on, and the six closed vocabularies            |
 | [Testing posture](/internals/testing-posture/)                                     | Real driver, real git, three fakes, and the quality gate that can refuse a merge               |
 

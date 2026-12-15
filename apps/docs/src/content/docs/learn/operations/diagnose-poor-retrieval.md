@@ -63,7 +63,7 @@ ERR_UNKNOWN_HOST     ERR_UNKNOWN_HOOK_EVENT ERR_INTEGRATION_MODIFIED  ERR_HEAD_S
 ERR_SESSION_BOUND    ERR_V1_DOOR_CLOSED    ERR_STORE_CONFIG
 ```
 
-Twenty-five codes (`apps/cli/src/envelope.ts::ERROR_CODES`), append-only: a shipped code keeps its meaning forever and is never removed.
+Twenty-five codes (`apps/cli/src/envelope.ts::ERROR_CODES`), append-only by the project's rule: a shipped code keeps its meaning for good and is never removed.
 
 `ERR_REPO_REQUIRED` is the exit-2 refusal `MEMHTML_REFUSE_ENV_ROOT` produces for a call that opens a repo without `--repo`; see [configure the environment](/learn/operations/configure-the-environment/#memhtml_refuse_env_root-closes-the-environment-door).
 
@@ -71,7 +71,7 @@ Twenty-five codes (`apps/cli/src/envelope.ts::ERROR_CODES`), append-only: a ship
 
 `ERR_REBUILD_NO_EMBED_REFUSED` declines a `memhtml index rebuild` that cannot write vectors over a store that already carries them: `--no-embed`, or any rebuild under `MEMHTML_EMBED=off`. A store with vectors was embedded on purpose, and such a rebuild would leave every new or changed chunk without one; the count is in the prose and in a WARN on stderr. Add `--force` to run it anyway, or run `memhtml index rebuild --embed` with an embedder configured. [Rebuild the index](/learn/operations/rebuild-the-index/) has the reasoning.
 
-Branch on `code` and never on the `error` prose, which changes freely as the wording improves. Most failures carry `suggestions`, and those are commands you can run (`apps/cli/src/errors.ts::SUGGESTIONS`). The sample below is shortened, and the real list opens with a `memhtml resolve` suggestion ahead of these two:
+Branch on `code` and never on the `error` prose, which changes freely as the wording improves. Most failures carry `suggestions`, and most of those are commands you can run (`apps/cli/src/errors.ts::SUGGESTIONS`). The sample below is shortened, and the real list opens with a `memhtml resolve` suggestion ahead of these two:
 
 ```json
 {
@@ -85,7 +85,7 @@ Branch on `code` and never on the `error` prose, which changes freely as the wor
 }
 ```
 
-The suite checks every `memhtml …` suggestion in `SUGGESTIONS` against the command table (`apps/cli/tests/cli.test.ts`), so a renamed command cannot leave one of them naming a command that no longer exists. A typo gets a candidate back rather than a dead end:
+The suite builds every `SUGGESTIONS` entry for a sample failure and checks each `memhtml …` suggestion it returns against the command table (`apps/cli/tests/cli.test.ts`), which catches a renamed command that one of those suggestions still names. A typo close to a command name gets a candidate back rather than a dead end:
 
 ```json
 {
