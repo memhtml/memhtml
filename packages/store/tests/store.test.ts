@@ -472,6 +472,84 @@ describe("writeMemory", () => {
       const repo = await fixture()
       expect(await run(repo.store.writeMemory(writeInput()))).toMatchObject({ created: true })
     })
+
+    describe("the task carve-out, at the singular door", () => {
+      /**
+       * The map stands in for `@memhtml/index`'s `activePathForHash`, so each case feeds it the way
+       * that query answers: an active memory's hash maps to its path, and a task's row is never in
+       * it. The batch door's cases are in `batch.test.ts`.
+       */
+      const CLAIM = "Drain the VIP before the deploy is reverted."
+
+      it("writes a task whose article matches an active memory's, as its own file and commit", async () => {
+        const dedupe = mapDedupeLookup()
+        const repo = await fixture({ hooks: { dedupeLookup: dedupe.lookup } })
+        const memory = await run(
+          repo.store.writeMemory(writeInput({ title: "Rollbacks drain the VIP", claim: CLAIM }))
+        )
+        dedupe.byHash.set(memory.contentHash, memory.path)
+        const commitsBefore = await commitCount(repo)
+
+        const task = await run(
+          repo.store.writeMemory(
+            writeInput({ title: "Drain the VIP", claim: CLAIM, memoryType: "task" })
+          )
+        )
+
+        // The same article, so the lookup WOULD answer the memory's path for this hash. Without
+        // this the case could pass by never reaching the dedupe branch.
+        expect(task.contentHash).toBe(memory.contentHash)
+        expect(task.created).toBe(true)
+        expect(task.deduped).toBe(false)
+        expect(task.existingPath).toBeUndefined()
+        expect(task.path).not.toBe(memory.path)
+
+        // A work item of its own: one new commit and one new file, read off git and disk.
+        expect(task.commitSha).not.toBeNull()
+        expect(await commitCount(repo)).toBe(commitsBefore + 1)
+        expect(await candidatePathsOnDisk(repo)).toEqual([memory.path, task.path].sort())
+        expect((await run(repo.store.readMemory(task.path))).doc.metas.memoryType).toBe("task")
+
+        // The lookup is live in this fixture: the same article as a MEMORY still dedupes.
+        const again = await run(
+          repo.store.writeMemory(writeInput({ title: "The fact again", claim: CLAIM }))
+        )
+        expect(again).toMatchObject({ deduped: true, path: memory.path })
+      })
+
+      it("writes two identical tasks as two files", async () => {
+        const dedupe = mapDedupeLookup()
+        const repo = await fixture({ hooks: { dedupeLookup: dedupe.lookup } })
+        const input = writeInput({ title: "Drain the VIP", claim: CLAIM, memoryType: "task" })
+
+        const first = await run(repo.store.writeMemory(input))
+        const second = await run(repo.store.writeMemory(input))
+
+        expect(second.contentHash).toBe(first.contentHash)
+        expect(second).toMatchObject({ created: true, deduped: false })
+        expect(second.path).not.toBe(first.path)
+        expect(await candidatePathsOnDisk(repo)).toEqual([first.path, second.path].sort())
+      })
+
+      it("writes a memory whose article matches an earlier task's, as its own file", async () => {
+        const dedupe = mapDedupeLookup()
+        const repo = await fixture({ hooks: { dedupeLookup: dedupe.lookup } })
+        const task = await run(
+          repo.store.writeMemory(
+            writeInput({ title: "Drain the VIP", claim: CLAIM, memoryType: "task" })
+          )
+        )
+
+        const memory = await run(
+          repo.store.writeMemory(writeInput({ title: "Rollbacks drain the VIP", claim: CLAIM }))
+        )
+
+        expect(memory.contentHash).toBe(task.contentHash)
+        expect(memory).toMatchObject({ created: true, deduped: false })
+        expect(memory.path).not.toBe(task.path)
+        expect(await candidatePathsOnDisk(repo)).toEqual([memory.path, task.path].sort())
+      })
+    })
   })
 })
 

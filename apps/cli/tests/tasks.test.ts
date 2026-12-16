@@ -359,6 +359,51 @@ describe("the task lifecycle, end to end", () => {
   })
 })
 
+describe("a task whose claim an active memory already states", () => {
+  /**
+   * Through the real index recorder, whose dedupe lookup answers a memory's path for that memory's
+   * content hash. A task is a work item rather than a restatement of the fact, so each door that
+   * opens one writes it instead of answering with the memory's path.
+   */
+  const CLAIM = "Drain the VIP before reverting the deploy."
+  let cli: Cli
+
+  beforeAll(async () => {
+    cli = await makeCli()
+  })
+
+  afterAll(async () => {
+    await cli.cleanup()
+  })
+
+  it("is written by `write --type task` and by `task add`, never deduped onto the memory", async () => {
+    const write = (type: string, title: string) =>
+      cli.json<TaskWritten>(["write", "--type", type, "--title", title, "--claim", CLAIM])
+    const memory = await write("procedural", "Drain the VIP before reverting")
+    // The lookup is live in this fixture: the same claim as a MEMORY dedupes onto the first.
+    expect(await write("procedural", "The drain step, restated")).toMatchObject({
+      deduped: true,
+      path: memory.path
+    })
+
+    const viaWrite = await write("task", "Drain the VIP")
+    const viaAdd = await cli.json<TaskWritten>([
+      "task",
+      "add",
+      "--title",
+      "Drain the VIP on the next rollback",
+      "--claim",
+      CLAIM
+    ])
+    for (const task of [viaWrite, viaAdd]) {
+      expect(task).toMatchObject({ created: true, deduped: false })
+      expect(task.commitSha).not.toBeNull()
+    }
+    const open = await cli.json<TaskList>(["task", "list"])
+    expect(open.tasks.map((task) => task.path).sort()).toEqual([viaAdd.path, viaWrite.path].sort())
+  })
+})
+
 describe("a status change on a task that is already under archive/", () => {
   let cli: Cli
   let evicted: string
