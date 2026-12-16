@@ -25,8 +25,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@ai-sdk/amazon-bedrock": "5.0.160",
-    "@ai-sdk/openai-compatible": "3.0.104",
+    "@ai-sdk/amazon-bedrock": "5.0.161",
+    "@ai-sdk/openai-compatible": "3.0.105",
     "@ai-sdk/provider": "4.0.40",
     "@aws-sdk/credential-providers": "3.1189.0",
     "@memhtml/contracts": "workspace:*",
@@ -35,7 +35,7 @@
     "@memhtml/html": "workspace:*",
     "@memhtml/llm": "workspace:*",
     "@memhtml/session": "workspace:*",
-    "ai": "7.1.4",
+    "ai": "7.1.5",
     "effect": "catalog:",
     "graphology": "0.26.0",
     "graphology-communities-louvain": "2.0.2",
