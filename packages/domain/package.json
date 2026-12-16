@@ -34,7 +34,7 @@
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@effect/vitest": "catalog:",
     "@types/node": "26.6.12",
     "fast-check": "catalog:",
