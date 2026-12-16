@@ -370,14 +370,7 @@ export const COMMIT_SUBJECT_MAX = 72
 
 /** Operations that appear in a commit subject's scope position. */
 export type MemhtmlOperation =
-  | "write"
-  | "correct"
-  | "archive"
-  | "consolidate"
-  | "link"
-  | "init"
-  | "publish"
-  | "state"
+  "write" | "correct" | "archive" | "consolidate" | "link" | "init" | "publish" | "state"
 
 /**
  * One line, with every run of whitespace collapsed to a single space.
