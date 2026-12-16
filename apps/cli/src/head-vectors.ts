@@ -44,11 +44,7 @@ export const headVectorsPath = (root: string): string => vectorCachePathFor(root
  * `embed-timeout` is the query's embed still running when its deadline passed.
  */
 export type VectorSkipReason =
-  | "embedder-off"
-  | "no-cache"
-  | "cache-unreadable"
-  | "embed-failed"
-  | "embed-timeout"
+  "embedder-off" | "no-cache" | "cache-unreadable" | "embed-failed" | "embed-timeout"
 
 /**
  * A deadline value as the variable or a request states it: a whole number of milliseconds, `0` for

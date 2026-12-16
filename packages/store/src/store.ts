@@ -226,12 +226,7 @@ export interface StoreHooks {
 
 /** Every failure a store operation can produce. */
 export type StoreError =
-  | GitFailure
-  | StorageFailure
-  | InvalidMemory
-  | PathNotFound
-  | WriteConflict
-  | DirtyTree
+  GitFailure | StorageFailure | InvalidMemory | PathNotFound | WriteConflict | DirtyTree
 
 export interface StoreShape {
   readonly root: string
