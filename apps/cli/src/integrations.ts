@@ -156,8 +156,7 @@ const binaryOf = async (input: IntegrationsInput) => {
 
 /** A resolved `--project`, or the usage failure that explains why the value is unusable. */
 type ProjectRoot =
-  | { readonly ok: true; readonly root: string }
-  | { readonly ok: false; readonly failure: Failure }
+  { readonly ok: true; readonly root: string } | { readonly ok: false; readonly failure: Failure }
 
 /**
  * `--project <path>` resolved to its git top level.

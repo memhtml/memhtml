@@ -139,12 +139,7 @@ export interface CurateCollapseInput {
 }
 
 export type ClusterOutcomeKind =
-  | "committed"
-  | "dry-run"
-  | "skipped"
-  | "refused"
-  | "modelError"
-  | "failed"
+  "committed" | "dry-run" | "skipped" | "refused" | "modelError" | "failed"
 
 export interface ClusterOutcome {
   readonly id: string
