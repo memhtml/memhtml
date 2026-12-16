@@ -475,9 +475,12 @@ describe("writeMemory", () => {
 
     describe("the task carve-out, at the singular door", () => {
       /**
-       * The map stands in for `@memhtml/index`'s `activePathForHash`, so each case feeds it the way
-       * that query answers: an active memory's hash maps to its path, and a task's row is never in
-       * it. The batch door's cases are in `batch.test.ts`.
+       * These cases pin the store's half of the carve-out: it never ASKS the lookup about a task.
+       * So each one puts the task's hash in the map, where an asked lookup would answer a path. The
+       * other half, a memory never deduped onto a task, is the real lookup's (`@memhtml/index`'s
+       * `activePathForHash` filters task rows out), so a map cannot pin it and its case runs
+       * against the real index in `apps/cli/tests/tasks.test.ts`. The batch door's cases are in
+       * `batch.test.ts`.
        */
       const CLAIM = "Drain the VIP before the deploy is reverted."
 
@@ -523,31 +526,15 @@ describe("writeMemory", () => {
         const input = writeInput({ title: "Drain the VIP", claim: CLAIM, memoryType: "task" })
 
         const first = await run(repo.store.writeMemory(input))
+        // A lookup that DID hold the first task's hash would answer its path, so the second write
+        // lands only because the store never asks.
+        dedupe.byHash.set(first.contentHash, first.path)
         const second = await run(repo.store.writeMemory(input))
 
         expect(second.contentHash).toBe(first.contentHash)
         expect(second).toMatchObject({ created: true, deduped: false })
         expect(second.path).not.toBe(first.path)
         expect(await candidatePathsOnDisk(repo)).toEqual([first.path, second.path].sort())
-      })
-
-      it("writes a memory whose article matches an earlier task's, as its own file", async () => {
-        const dedupe = mapDedupeLookup()
-        const repo = await fixture({ hooks: { dedupeLookup: dedupe.lookup } })
-        const task = await run(
-          repo.store.writeMemory(
-            writeInput({ title: "Drain the VIP", claim: CLAIM, memoryType: "task" })
-          )
-        )
-
-        const memory = await run(
-          repo.store.writeMemory(writeInput({ title: "Rollbacks drain the VIP", claim: CLAIM }))
-        )
-
-        expect(memory.contentHash).toBe(task.contentHash)
-        expect(memory).toMatchObject({ created: true, deduped: false })
-        expect(memory.path).not.toBe(task.path)
-        expect(await candidatePathsOnDisk(repo)).toEqual([memory.path, task.path].sort())
       })
     })
   })

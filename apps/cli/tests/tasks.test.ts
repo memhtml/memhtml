@@ -402,6 +402,20 @@ describe("a task whose claim an active memory already states", () => {
     const open = await cli.json<TaskList>(["task", "list"])
     expect(open.tasks.map((task) => task.path).sort()).toEqual([viaAdd.path, viaWrite.path].sort())
   })
+
+  it("leaves a memory written after it as that memory's own file, never deduped onto the task", async () => {
+    // A claim no memory holds, so the only record with this article is a task. This direction is
+    // the lookup's and not the store's: it never answers with a task's row.
+    const claim = "Confirm the VIP drained before closing the rollback."
+    const write = (type: string, title: string) =>
+      cli.json<TaskWritten>(["write", "--type", type, "--title", title, "--claim", claim])
+    const task = await write("task", "Confirm the drain")
+
+    const memory = await write("procedural", "Rollbacks end with a drained VIP")
+    expect(memory).toMatchObject({ created: true, deduped: false })
+    expect(memory.commitSha).not.toBeNull()
+    expect(memory.path).not.toBe(task.path)
+  })
 })
 
 describe("a status change on a task that is already under archive/", () => {
