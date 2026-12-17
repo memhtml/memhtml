@@ -7,7 +7,7 @@ description: Git supplies the concurrency control, the checkout lock keeps two w
 
 The tree is the shared state, and git decides who won. Writers don't take a lease or ask a coordination service. A change is checked for a collision when it's applied, which is the pattern usually called optimistic concurrency control.
 
-Two kinds of writer share one tree. The v1 doors (`memhtml write`, `apply`, `correct`, and the MCP write tools) stage files in the shared git index and commit them. A session builds its commit in a temporary index of its own and moves the ref with a compare-and-swap. Both kinds hold the checkout lock while they change the shared index (§2), and a session that finds the ref moved since its base answers `rebase-needed` (§3).
+Two kinds of writer share one tree. The v1 doors (`memhtml write`, `apply`, `correct`, `task add`, and the MCP write tools) stage files in the shared git index and commit them. A session builds its commit in a temporary index of its own and moves the ref with a compare-and-swap. Both kinds hold the checkout lock while they change the shared index (§2), and a session that finds the ref moved since its base answers `rebase-needed` (§3).
 
 A CLI command and a running MCP server share one `index.db`. Write-ahead logging admits one writer and any number of readers, `busy_timeout = 5000` is set on every connection (`packages/index/src/database.ts::makeDatabase`), and a contended write retries. Session commits never open the index, so they never wait on it.
 
