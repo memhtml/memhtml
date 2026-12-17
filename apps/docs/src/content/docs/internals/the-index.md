@@ -9,7 +9,7 @@ The index plane, `.memhtml/index.db`, is a projection of the git tree: its memor
 
 `state.db` is attached to the same connection under the schema name `state` (`packages/index/src/database.ts::attachState`), which lets the salience ranker `LEFT JOIN state.access` in the same statement that reads `main.files`, with no join performed in application code. Attaching twice is an error, so it happens once per connection in `makeDatabase` (`packages/index/src/database.ts::makeDatabase`).
 
-Each plane keeps its own migration ledger (`packages/index/src/database.ts::runMigrations`, `packages/index/src/schema-const.ts::STATE_MIGRATIONS_DIR`). Rebuilding `index.db` must not mark the state plane's migrations unapplied.
+Each plane keeps its own migration ledger (`packages/index/src/database.ts::runMigrations`, `packages/index/src/schema-const.ts::STATE_MIGRATIONS_DIR`). Deleting `index.db` and rebuilding it must not mark the state plane's migrations unapplied.
 
 Both planes are plain SQLite reached through node's built-in `node:sqlite`, so the only database dependency is node itself, with no driver feature flags to keep in step. `sqlite3` or a GUI browser opens either file directly.
 
@@ -19,9 +19,9 @@ Migrations apply in filename order, and each file's statements commit together w
 
 ## 2. Schema
 
-`files` (`packages/index/migrations/0008_tasks.sql`) projects one memory file: identity, classification under a ten-value `memory_type` CHECK, three text surfaces, the scoring inputs, the bitemporal fields, provenance, and two task columns.
+`files` (`packages/index/migrations/0008_tasks.sql`) projects one memory file: identity, classification under a ten-value `memory_type` CHECK, three text surfaces, the scoring inputs, the bitemporal fields, provenance, two task columns, and migration 0009's `frame_key`.
 
-Each child table (`packages/index/migrations/0001_files.sql`) declares `ON UPDATE CASCADE` alongside `ON DELETE CASCADE`. `files.path` is the primary key, and it moves, because an eviction moves the file into `archive/`. Foreign keys are checked immediately, so without the update cascade the rename's `UPDATE` fails outright.
+Each child of `files` (`packages/index/migrations/0001_files.sql`, `packages/index/migrations/0002_chunks.sql`) declares `ON UPDATE CASCADE` with `ON DELETE CASCADE`. `files.path` is the primary key, and it moves, because an archive moves the file into `archive/`. Foreign keys are checked immediately, so without the update cascade the rename's `UPDATE` fails outright.
 
 ### 2.1. Three text columns, three jobs
 
@@ -37,7 +37,7 @@ Each child table (`packages/index/migrations/0001_files.sql`) declares `ON UPDAT
 
 `index_state` (`packages/index/migrations/0007_watermark.sql`) is a single-row table, enforced by CHECK, holding the watermark and the identity of the vector space. The watermark is the commit sha the index has caught up to.
 
-The state plane (`packages/index/state-migrations/S0001_access.sql`, `packages/index/state-migrations/S0002_entity_corroboration.sql`) holds `access`, `edge_corroboration`, and `entity_corroboration`. Its `CREATE TABLE` statements name the `state` schema, and its `CREATE INDEX` statements put that name on the index rather than on the table, which is the form this driver accepts.
+The state plane (`packages/index/state-migrations/S0001_access.sql`, `packages/index/state-migrations/S0002_entity_corroboration.sql`) holds `access`, `edge_corroboration`, and `entity_corroboration`. Its `CREATE TABLE` statements name the `state` schema, and its `CREATE INDEX` statements put that name on the index rather than on the table, which is the form SQLite accepts.
 
 ### 2.3. Entity activity is a report and never a signal
 
@@ -53,13 +53,13 @@ Activity is write-side only. Reads live in `state.access`, which is path-keyed w
 
 ### 2.4. Widening a CHECK-bearing table
 
-Migration `0008_tasks.sql` widens both CHECK-bearing tables by recreating them and copying the rows across, and the step that makes it safe is that it snapshots every child table first (`packages/index/migrations/0008_tasks.sql`).
+Migration `0008_tasks.sql` widens the CHECKs of `files` and `edges` by recreating them and copying the rows across, and the step that makes it safe is that it snapshots every child table first (`packages/index/migrations/0008_tasks.sql`).
 
 `DROP TABLE files` cascades away every row of every child table, including `embeddings` behind `chunks`, inside the same transaction the migration runner wraps the file in. A migration that copied only `files` would report success and destroy every embedding in the database. The snapshot avoids that without depending on foreign-key state at all: the children are copied out, the cascade fires against a table whose contents no longer matter, and the rows are copied back under the new parent.
 
 ## 3. Projection
 
-`projectFile` (`packages/index/src/project.ts::projectFile`) is pure. Given a document, a path, and a blob sha, the row set is fully determined, so rebuild and update write the same rows from the same bytes rather than two implementations happening to agree. They do not always read the same bytes: `update` also projects uncommitted files from the working tree, and `rebuild` reads HEAD only.
+`projectFile` (`packages/index/src/project.ts::projectFile`) is pure. A document, a path, a blob sha, a content hash, and an index time fully determine the row set, so rebuild and update write the same rows from the same bytes, index times aside, rather than two implementations happening to agree. They do not always read the same bytes: `update` also projects uncommitted files from the working tree, and `rebuild` reads HEAD only.
 
 `archived` is read from the path's top-level bucket instead of from `memhtml-status` (`packages/index/src/project.ts::projectFile`). The path records the state, so a file whose head says `active` while sitting under `archive/` carries stale metadata. Trusting the meta would let a mis-stamped file re-enter retrieval and break the guarantee the duplicate-detection index provides.
 
@@ -69,14 +69,14 @@ Each rule avoids a specific loss.
 
 - The `files` write is an upsert on `path` (`packages/index/src/project.ts::projectFile`), so one statement serves both a rebuild into an emptied table and an in-place rewrite. Rewriting in place preserves the row's chunks, where deleting and re-inserting would cascade them away along with their embeddings. A `content_hash` collision against a different active path is left unabsorbed on purpose, since that is the structural duplicate check.
 - Chunk deletion is narrowed to `content_hash <> ?` (`packages/index/src/project.ts::projectFile`). A blanket delete would re-embed the whole file after any metadata-only edit.
-- Edges are cleared by `src_path` only (`packages/index/src/project.ts::projectFile`), because an inbound edge is another file's authored assertion.
+- Authored edges are cleared by `src_path` only (`packages/index/src/project.ts::projectFile`), because an inbound edge is another file's authored assertion.
 - `FILE_COLUMNS` (`packages/index/src/project.ts::FILE_COLUMNS`) drives the insert's column list and the upsert's assignment clause from one list. The placeholder count comes from the hand-ordered value array in `projectFile`, so a column added to `FILE_COLUMNS` without a value fails on a column/value count mismatch. A value misplaced within that array can still bind to the wrong column without failing any CHECK.
 
 ### 3.2. Entity rows
 
 Entity rows come from three sources (`packages/index/src/project.ts::entityRowsFor`): `memhtml-entity` metas, one `concept:<term>` per `<dfn>`, and one `lang:<value>` per `<code data-lang>`. A memory that defines a term is therefore findable by that term without the author restating it as a meta.
 
-Rows are deduplicated in TypeScript (`packages/index/src/project.ts::dedupeBy`) rather than in the database, because they go in through `writeAll` as one atomic batch. A duplicate facet would fail the primary key and roll back every other row in that batch, taking down a whole rebuild over one repeated `<dt>`/`<dd>` pair.
+Rows are deduplicated in TypeScript (`packages/index/src/project.ts::dedupeBy`) rather than in the database, because they go in through `writeAll` in atomic batches. A duplicate facet would fail the primary key and roll back every other row in its batch, taking down a whole rebuild over one repeated `<dt>`/`<dd>` pair.
 
 ## 4. Rebuild
 

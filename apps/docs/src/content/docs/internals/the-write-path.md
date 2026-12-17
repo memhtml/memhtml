@@ -35,9 +35,9 @@ The cost is one `git diff` over one commit, which is what the watermark exists t
 
 ## 4. A batch validates everything before it writes anything
 
-Figure 1 draws the fold and its exits. An atomic abort, a batch left with nothing to write, and a commit all end in the same envelope: one result per operation, in the order the caller supplied them. A failed commit ends in an error instead, and on `memory_write_batch` an atomic abort is a tool error naming the failing operation.
+Figure 1 draws the fold and its exits. An atomic abort, a batch left with nothing to write, and a commit all end in the same envelope: one result per operation, in the order the caller supplied them. A failed phase 2 (a write, the stage, or the commit) ends in an error instead, and on `memory_write_batch` an atomic abort is a tool error naming the failing operation.
 
-```d2 pad=20 src="_figures/batch-two-phase.d2" title="N ops in input order enter phase one, which validates every op and writes nothing. An invalid op routes to an abort where the failing op reports its error and every other op is skipped. All-valid routes to phase two, which stages and makes one commit. Phase two has two exits: a failed commit routes to undoing every touched path and failing, and a successful commit routes to one index pass. The abort and the index pass converge on a single per-op result list, still in input order."
+```d2 pad=20 src="_figures/batch-two-phase.d2" title="N ops in input order enter phase one, which validates every op and writes nothing. An invalid op routes to an abort where the failing op reports its error and every other op is skipped. All-valid routes to phase two, which writes, stages and makes one commit. Phase two has two exits: a failed write, stage or commit routes to undo and fail, and a successful commit routes to one index pass. The abort and the index pass converge on a single per-op result list, still in input order."
 ```
 
 **Figure 1: two phases, two ways to fail, one result list.** Phase 1 writes nothing, so an atomic abort has no file to undo. The undo exit runs `git reset -- <paths>` because `git rm --cached` exits 128 as soon as one listed path was never staged, and that is exactly the state a partly-failed `git.add` leaves behind. The single index pass on the success exit is why the batch primitive exists at all.

@@ -17,8 +17,8 @@ done: per-op results {class: terminal}
 ops -> validate
 validate -> abort: any invalid
 validate -> write: all valid
-write -> rollback: commit fails
+write -> rollback: a step fails
 write -> reindex: committed
 reindex -> done
 abort -> done
-# a failed commit ends in an error envelope, not in per-op results
+# a failed write, stage or commit ends in an error envelope, not in per-op results
