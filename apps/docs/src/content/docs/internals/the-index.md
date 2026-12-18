@@ -97,7 +97,7 @@ Tables are emptied children-first (`packages/index/src/schema-const.ts::MEMORY_T
 
 ## 5. Incremental update
 
-Update (`packages/index/src/indexer.ts::makeIndexer::update`) reads `index_state.head_sha` as its watermark. With no `index_state` row, which is a store nothing has indexed yet, it falls through to a full rebuild rather than diffing against nothing. A row whose `head_sha` is NULL is a rebuild that died between its truncate and its watermark write, and update refuses it with `ERR_INDEX_STALE` until a rebuild runs (`packages/index/src/indexer.ts::IndexStale`).
+Update (`packages/index/src/indexer.ts::makeIndexer::update`) reads `index_state.head_sha` as its watermark. With no `index_state` row, which is a store nothing has indexed yet, it falls through to a full rebuild rather than diffing against nothing. A row whose `head_sha` is NULL belongs to a rebuild that has not finished, and update refuses it with `ERR_INDEX_STALE` until one does (`packages/index/src/indexer.ts::IndexStale`).
 
 With a watermark in hand, update takes `git diff --name-status -M` from the watermark to HEAD, plus `git status --porcelain=v2` for uncommitted edits. The second covers the ordinary agent flow, where an agent edited a file with a text tool and has not committed. Committed changes apply first and the working tree second (`packages/index/src/indexer.ts::makeIndexer::update`). So a path that moved in a commit and was then edited without committing ends at the working tree's content because of the ordering, not because of a precedence rule that could disagree with it.
 
