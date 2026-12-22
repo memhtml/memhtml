@@ -31,7 +31,7 @@ The human message is narrow (`apps/cli/src/errors.ts::messageFor`). Every payloa
 
 Suggestions are part of the contract (`apps/cli/src/errors.ts::SUGGESTIONS`), so an agent receiving `ERR_INDEX_STALE` can recover in one step without a round trip to a human. An absent list is `[]` rather than null.
 
-Per-operation batch codes come from one pair of functions, `codeFor` and `messageFor`, called by the operations layer (`apps/cli/src/operations.ts::reportFailure`) and by the MCP handler for the refusals it finds before that layer runs (`apps/mcp/src/handlers.ts::xorReport`), so `memhtml apply` and `memory_write_batch` report the same code for one refused operation. The wrapper differs: an atomic `apply` answers a success envelope whose results carry the code, and an atomic `memory_write_batch` answers a tool error whose text starts with the code and names the failing operation.
+Per-operation batch codes come from `codeFor` and their messages from `messageFor`, called by the operations layer (`apps/cli/src/operations.ts::reportFailure`) and by the MCP handler for the refusals it finds before that layer runs (`apps/mcp/src/handlers.ts::xorReport`), so `memhtml apply` and `memory_write_batch` report the same code for one refused operation. The wrapper differs: an atomic `apply` answers a success envelope whose results carry the code, and an atomic `memory_write_batch` answers a tool error whose text starts with the code and names the failing operation.
 
 ## 4. The tool surface
 
