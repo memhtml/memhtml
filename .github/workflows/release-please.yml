@@ -99,7 +99,7 @@ jobs:
       # BEFORE setup-node, and the order is load-bearing. Both prepend to PATH, so whichever
       # runs last wins, and setup-node's node is the one that must: it writes the OIDC .npmrc
       # and its npm is the one that has to run the publish.
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
       # No `version:` — action-setup ERRORS when the workflow pins a version while
       # package.json's `packageManager` also pins one. That field is the single source of
