@@ -1,5 +1,5 @@
 import { contentHash } from "@memhtml/html"
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import { chunkIdFor, chunkText } from "../src/chunking.js"
@@ -87,8 +87,8 @@ describe("chunkText", () => {
 })
 
 describe("chunkText properties", () => {
-  it("always produces gapless 0-based ordinals within the ceiling", () => {
-    fc.assert(
+  it("always produces gapless 0-based ordinals within the ceiling", async () => {
+    await fc.assert(
       fc.property(
         fc.string({ maxLength: 900 }),
         fc.integer({ min: 20, max: 200 }),
@@ -102,8 +102,8 @@ describe("chunkText properties", () => {
     )
   })
 
-  it("gives every chunk of one body a distinct id", () => {
-    fc.assert(
+  it("gives every chunk of one body a distinct id", async () => {
+    await fc.assert(
       fc.property(
         fc.string({ maxLength: 900 }),
         fc.integer({ min: 20, max: 200 }),
@@ -116,8 +116,8 @@ describe("chunkText properties", () => {
     )
   })
 
-  it("is deterministic", () => {
-    fc.assert(
+  it("is deterministic", async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 900 }), (text) => {
         expect(chunkText(text, "sha256:aaa")).toEqual(chunkText(text, "sha256:aaa"))
       }),
@@ -125,8 +125,8 @@ describe("chunkText properties", () => {
     )
   })
 
-  it("emits no empty chunk", () => {
-    fc.assert(
+  it("emits no empty chunk", async () => {
+    await fc.assert(
       fc.property(
         fc.string({ maxLength: 900 }),
         fc.integer({ min: 20, max: 200 }),

@@ -1,4 +1,4 @@
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -28,8 +28,8 @@ const wordyTitle = fc
 const anyTitle = fc.oneof(fc.string({ maxLength: 200 }), wordyTitle)
 
 describe("slugify", () => {
-  it("emits only [a-z0-9-] and never exceeds the length budget", () => {
-    fc.assert(
+  it("emits only [a-z0-9-] and never exceeds the length budget", async () => {
+    await fc.assert(
       fc.property(anyTitle, (title) => {
         const slug = slugify(title)
         expect(slug).toMatch(/^[a-z0-9-]+$/)
@@ -54,8 +54,8 @@ describe("slugify", () => {
     expect(isSlug(slug)).toBe(true)
   })
 
-  it("always produces a valid slug, so its output is its own fixed point", () => {
-    fc.assert(
+  it("always produces a valid slug, so its output is its own fixed point", async () => {
+    await fc.assert(
       fc.property(anyTitle, (title) => {
         const slug = slugify(title)
         expect(isSlug(slug)).toBe(true)
@@ -85,8 +85,8 @@ describe("slugify", () => {
     expect(slugify("日本語")).toBe(SLUG_FALLBACK)
   })
 
-  it("never leaves a truncated slug ending on a hyphen", () => {
-    fc.assert(
+  it("never leaves a truncated slug ending on a hyphen", async () => {
+    await fc.assert(
       fc.property(fc.oneof(fc.string({ minLength: 100, maxLength: 300 }), wordyTitle), (title) => {
         const slug = slugify(title)
         expect(slug.endsWith("-")).toBe(false)
@@ -144,8 +144,8 @@ describe("slugifyStem", () => {
     expect(slugifyStem(belowFloor)).toBe(slugify(belowFloor))
   })
 
-  it("ends a cut stem on a whole word when a boundary keeps the floor, else at the budget", () => {
-    fc.assert(
+  it("ends a cut stem on a whole word when a boundary keeps the floor, else at the budget", async () => {
+    await fc.assert(
       fc.property(wordyTitle, (title) => {
         // A word-shaped title kebabs to its lowercased words joined by hyphens.
         const kebab = title.toLowerCase().split(" ").join("-")
@@ -162,8 +162,8 @@ describe("slugifyStem", () => {
     )
   })
 
-  it("is a valid slug, its own fixed point, and slugify's answer whenever that is uncut", () => {
-    fc.assert(
+  it("is a valid slug, its own fixed point, and slugify's answer whenever that is uncut", async () => {
+    await fc.assert(
       fc.property(anyTitle, (title) => {
         const stem = slugifyStem(title)
         expect(isSlug(stem)).toBe(true)
@@ -188,8 +188,8 @@ describe("withCollisionOrdinal", () => {
     expect(withCollisionOrdinal("rollback-order", 3)).toBe("rollback-order-3")
   })
 
-  it("stays a valid slug inside the budget for any ordinal", () => {
-    fc.assert(
+  it("stays a valid slug inside the budget for any ordinal", async () => {
+    await fc.assert(
       fc.property(anyTitle, fc.integer({ min: 1, max: 999 }), (title, ordinal) => {
         const suffixed = withCollisionOrdinal(slugify(title), ordinal)
         expect(isSlug(suffixed)).toBe(true)
@@ -199,8 +199,8 @@ describe("withCollisionOrdinal", () => {
     )
   })
 
-  it("distinguishes consecutive ordinals, so a collision loop terminates", () => {
-    fc.assert(
+  it("distinguishes consecutive ordinals, so a collision loop terminates", async () => {
+    await fc.assert(
       fc.property(anyTitle, fc.integer({ min: 1, max: 998 }), (title, ordinal) => {
         const slug = slugify(title)
         expect(withCollisionOrdinal(slug, ordinal)).not.toBe(
@@ -292,8 +292,8 @@ describe("withCollisionOrdinal", () => {
     expect(withCollisionOrdinal(longWord, 2)).toBe(`${"a".repeat(50)}-${"b".repeat(27)}-2`)
   })
 
-  it("keeps every suffixed name's stem a prefix of the slug", () => {
-    fc.assert(
+  it("keeps every suffixed name's stem a prefix of the slug", async () => {
+    await fc.assert(
       fc.property(anyTitle, fc.integer({ min: 2, max: 1000 }), (title, ordinal) => {
         const slug = slugify(title)
         const suffix = `-${ordinal}`
@@ -304,8 +304,8 @@ describe("withCollisionOrdinal", () => {
     )
   })
 
-  it("produces 12 distinct names for any slugified title, whatever its length", () => {
-    fc.assert(
+  it("produces 12 distinct names for any slugified title, whatever its length", async () => {
+    await fc.assert(
       fc.property(anyTitle, (title) => {
         const slug = slugify(title)
         const outputs = new Set<string>()
@@ -356,9 +356,9 @@ describe("episodic filenames", () => {
     expect(filenameFor({ slug: "vip-drain", episodic: false, at })).toBe("vip-drain.html")
   })
 
-  it("makes the prefix detectable at its declared width", () => {
+  it("makes the prefix detectable at its declared width", async () => {
     const at = new Date("2026-08-02T14:03:11Z")
-    fc.assert(
+    await fc.assert(
       fc.property(anyTitle, (title) => {
         const slug = slugify(title)
         const dated = filenameFor({ slug, episodic: true, at })

@@ -1,4 +1,4 @@
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -198,8 +198,8 @@ describe("foldDisclosure properties", () => {
       entries.map(([length, entities], offset) => candidate(`p${offset}`, length, entities))
     )
 
-  it("partitions the input: every candidate is disclosed or index-lined, never both, never lost", () => {
-    fc.assert(
+  it("partitions the input: every candidate is disclosed or index-lined, never both, never lost", async () => {
+    await fc.assert(
       fc.property(candidatesArb, fc.integer({ min: 0, max: 2_000 }), (candidates, budget) => {
         const fold = foldDisclosure(candidates, budget)
         const disclosed = fold.disclosed.map((entry) => entry.path)
@@ -213,8 +213,8 @@ describe("foldDisclosure properties", () => {
     )
   })
 
-  it("never spends more than the budget", () => {
-    fc.assert(
+  it("never spends more than the budget", async () => {
+    await fc.assert(
       fc.property(candidatesArb, fc.integer({ min: 0, max: 2_000 }), (candidates, budget) => {
         expect(foldDisclosure(candidates, budget).spentChars).toBeLessThanOrEqual(budget)
       }),
@@ -222,8 +222,8 @@ describe("foldDisclosure properties", () => {
     )
   })
 
-  it("spends exactly the sum of what it quoted", () => {
-    fc.assert(
+  it("spends exactly the sum of what it quoted", async () => {
+    await fc.assert(
       fc.property(candidatesArb, fc.integer({ min: 0, max: 2_000 }), (candidates, budget) => {
         const fold = foldDisclosure(candidates, budget)
         const summed = fold.disclosed.reduce((total, entry) => total + entry.body.length, 0)
@@ -233,8 +233,8 @@ describe("foldDisclosure properties", () => {
     )
   })
 
-  it("reports truncated exactly when something became an index line", () => {
-    fc.assert(
+  it("reports truncated exactly when something became an index line", async () => {
+    await fc.assert(
       fc.property(candidatesArb, fc.integer({ min: 0, max: 2_000 }), (candidates, budget) => {
         const fold = foldDisclosure(candidates, budget)
         expect(fold.truncated).toBe(fold.indexLines.length > 0)
@@ -243,8 +243,8 @@ describe("foldDisclosure properties", () => {
     )
   })
 
-  it("preserves rank order within each output", () => {
-    fc.assert(
+  it("preserves rank order within each output", async () => {
+    await fc.assert(
       fc.property(candidatesArb, fc.integer({ min: 0, max: 2_000 }), (candidates, budget) => {
         const fold = foldDisclosure(candidates, budget)
         const positions = new Map(candidates.map((entry, offset) => [entry.path, offset]))
@@ -260,8 +260,8 @@ describe("foldDisclosure properties", () => {
     )
   })
 
-  it("never quotes more than maxPerEntity memories naming one entity", () => {
-    fc.assert(
+  it("never quotes more than maxPerEntity memories naming one entity", async () => {
+    await fc.assert(
       fc.property(candidatesArb, fc.integer({ min: 1, max: 4 }), (candidates, cap) => {
         const fold = foldDisclosure(candidates, 1_000_000, cap)
         const counts = new Map<string, number>()

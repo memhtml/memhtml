@@ -1,4 +1,4 @@
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -58,8 +58,8 @@ const mergeText = fc
 const path = fc.stringMatching(/^[a-z]{1,6}$/).map((stem) => `areas/oncall/${stem}.html`)
 
 describe("divergence predicates", () => {
-  it("is symmetric in its two arguments, every one of them", () => {
-    fc.assert(
+  it("is symmetric in its two arguments, every one of them", async () => {
+    await fc.assert(
       fc.property(body, body, (a, b) => {
         for (const predicate of PREDICATES) {
           expect(predicate(a, b)).toBe(predicate(b, a))
@@ -67,7 +67,7 @@ describe("divergence predicates", () => {
       }),
       { numRuns: 1000 }
     )
-    fc.assert(
+    await fc.assert(
       fc.property(mergeText, mergeText, (a, b) => {
         expect(mergeVetoed(a, b)).toBe(mergeVetoed(b, a))
         expect(mergeVetoReasons(a, b)).toEqual(mergeVetoReasons(b, a))
@@ -76,8 +76,8 @@ describe("divergence predicates", () => {
     )
   })
 
-  it("is reflexive-free: a body never diverges from itself", () => {
-    fc.assert(
+  it("is reflexive-free: a body never diverges from itself", async () => {
+    await fc.assert(
       fc.property(body, (text) => {
         for (const predicate of PREDICATES) {
           expect(predicate(text, text)).toBe(false)
@@ -85,7 +85,7 @@ describe("divergence predicates", () => {
       }),
       { numRuns: 1000 }
     )
-    fc.assert(
+    await fc.assert(
       fc.property(mergeText, (text) => {
         expect(mergeVetoed(text, text)).toBe(false)
         expect(mergeVetoReasons(text, text)).toEqual([])
@@ -94,13 +94,13 @@ describe("divergence predicates", () => {
     )
   })
 
-  it("is exactly the disjunction of the three families, each over the text it reads", () => {
+  it("is exactly the disjunction of the three families, each over the text it reads", async () => {
     /**
      * Negation and variant read the JOINED text; numeric reads the GIST alone. The property holds the
      * veto to that scoping exactly, so a predicate quietly widened to the article, or narrowed to the
      * claim, fails here and not only on a corpus.
      */
-    fc.assert(
+    await fc.assert(
       fc.property(mergeText, mergeText, (a, b) => {
         const joinedA = joinMergeText(a)
         const joinedB = joinMergeText(b)
@@ -209,8 +209,8 @@ describe("mergeCandidates", () => {
     expect(mergeCandidates([pair({ similarity: NEAR_DUPLICATE_THRESHOLD + 1e-9 })])).toHaveLength(1)
   })
 
-  it("vetoes a divergent pair no matter how high its cosine", () => {
-    fc.assert(
+  it("vetoes a divergent pair no matter how high its cosine", async () => {
+    await fc.assert(
       fc.property(
         mergeText,
         mergeText,
@@ -235,13 +235,13 @@ describe("mergeCandidates", () => {
     expect(mergeCandidates([pair({ dropPath: "areas/oncall/a.html" })])).toHaveLength(0)
   })
 
-  it("never drops a path twice, and never lets one path be both dropped and kept", () => {
+  it("never drops a path twice, and never lets one path be both dropped and kept", async () => {
     /**
      * The guard's two invariants. A keeper MAY appear in several decisions — that is one page absorbing
      * several duplicates — so `kept` is not asserted unique; every path in `dropped` is, and the two
      * sets are disjoint.
      */
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(
           fc
@@ -356,8 +356,8 @@ describe("mergeCandidates", () => {
     expect(decisions[0]?.keepPath).toBe("a.html")
   })
 
-  it("caps the decision count", () => {
-    fc.assert(
+  it("caps the decision count", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 10 }), (maxPairs) => {
         const pairs = Array.from({ length: 40 }, (_, index) => ({
           keepPath: `k${index}.html`,
@@ -370,8 +370,8 @@ describe("mergeCandidates", () => {
     )
   })
 
-  it("carries every decision's similarity through untouched", () => {
-    fc.assert(
+  it("carries every decision's similarity through untouched", async () => {
+    await fc.assert(
       fc.property(
         fc.array(
           fc
@@ -402,8 +402,8 @@ describe("mergeCandidates", () => {
 })
 
 describe("excludeSelfSupersede", () => {
-  it("removes the canonical and preserves the order of the rest", () => {
-    fc.assert(
+  it("removes the canonical and preserves the order of the rest", async () => {
+    await fc.assert(
       fc.property(fc.array(path, { maxLength: 12 }), path, (members, canonical) => {
         const remaining = excludeSelfSupersede(canonical, members)
         expect(remaining).not.toContain(canonical)
@@ -480,7 +480,7 @@ describe("connectedComponents", () => {
     ])
   })
 
-  it("is INVARIANT under edge order, not merely stable: every permutation agrees", () => {
+  it("is INVARIANT under edge order, not merely stable: every permutation agrees", async () => {
     /**
      * dedup-merge unions two independently-ordered edge lists, so the interleaving really varies. This
      * holds the whole output — grouping, member order, and component order together — against every
@@ -500,7 +500,7 @@ describe("connectedComponents", () => {
     ])
     expect(connectedComponents([...edges].reverse())).toEqual(expected)
 
-    fc.assert(
+    await fc.assert(
       fc.property(fc.shuffledSubarray([...edges], { minLength: edges.length }), (shuffled) => {
         expect(connectedComponents(shuffled)).toEqual(expected)
       }),
@@ -522,8 +522,8 @@ describe("connectedComponents", () => {
     expect(connectedComponents([["a.html", "a.html"]])).toEqual([["a.html"]])
   })
 
-  it("names every key exactly once across the whole partition", () => {
-    fc.assert(
+  it("names every key exactly once across the whole partition", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.tuple(path, path), { maxLength: 30 }), (edges) => {
         const components = connectedComponents(edges)
         const members = components.flat()
@@ -535,8 +535,8 @@ describe("connectedComponents", () => {
     )
   })
 
-  it("puts two keys in one component exactly when an edge path joins them", () => {
-    fc.assert(
+  it("puts two keys in one component exactly when an edge path joins them", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.tuple(path, path), { maxLength: 24 }), (edges) => {
         const components = connectedComponents(edges)
         const componentOf = new Map<string, number>()

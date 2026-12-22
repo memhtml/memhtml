@@ -1,4 +1,4 @@
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import { compensatedSum } from "../src/cosine.js"
@@ -143,8 +143,8 @@ describe("half-lives", () => {
     }
   })
 
-  it("never decays a procedural memory's recency", () => {
-    fc.assert(
+  it("never decays a procedural memory's recency", async () => {
+    await fc.assert(
       fc.property(fc.double({ min: 0, max: 10_000, noNaN: true }), (ageDays) => {
         const computed = computeSignals({
           memoryType: "procedural",
@@ -166,8 +166,8 @@ describe("half-lives", () => {
 })
 
 describe("computeSignals", () => {
-  it("normalizes every signal into [0, 1]", () => {
-    fc.assert(
+  it("normalizes every signal into [0, 1]", async () => {
+    await fc.assert(
       fc.property(retentionInput, (input) => {
         const computed = computeSignals(input)
         for (const name of SIGNAL_NAMES) {
@@ -251,8 +251,8 @@ describe("computeSignals", () => {
 })
 
 describe("compositeScore", () => {
-  it("lands in [0, 1] for any signals and any profile", () => {
-    fc.assert(
+  it("lands in [0, 1] for any signals and any profile", async () => {
+    await fc.assert(
       fc.property(signals, fc.constantFrom(...ALL_PROFILES), (values, profile) => {
         const score = compositeScore(values, profile)
         expect(score).toBeGreaterThanOrEqual(0)
@@ -262,8 +262,8 @@ describe("compositeScore", () => {
     )
   })
 
-  it("is nondecreasing in every positive signal", () => {
-    fc.assert(
+  it("is nondecreasing in every positive signal", async () => {
+    await fc.assert(
       fc.property(
         signals,
         fc.constantFrom(...SIGNAL_NAMES),
@@ -280,8 +280,8 @@ describe("compositeScore", () => {
     )
   })
 
-  it("is nonincreasing in contradictionCount, the one inverted input", () => {
-    fc.assert(
+  it("is nonincreasing in contradictionCount, the one inverted input", async () => {
+    await fc.assert(
       fc.property(retentionInput, fc.integer({ min: 1, max: 10 }), (input, extraContradictions) => {
         const before = scoreRetention(input).score
         const after = scoreRetention({
@@ -303,8 +303,8 @@ describe("compositeScore", () => {
     }
   })
 
-  it("is the weighted average it claims to be", () => {
-    fc.assert(
+  it("is the weighted average it claims to be", async () => {
+    await fc.assert(
       fc.property(signals, fc.constantFrom(...ALL_PROFILES), (values, profile) => {
         const expected = compensatedSum(SIGNAL_NAMES.map((name) => values[name] * profile[name]))
         expect(compositeScore(values, profile)).toBeCloseTo(expected, 4)
@@ -322,8 +322,8 @@ describe("bandFor", () => {
     expect(bandFor(0.3000001)).toBe("compress")
   })
 
-  it("partitions [0, 1]: every score bands, and into exactly one band", () => {
-    fc.assert(
+  it("partitions [0, 1]: every score bands, and into exactly one band", async () => {
+    await fc.assert(
       fc.property(fc.double({ min: 0, max: 1, noNaN: true }), (score) => {
         const band = bandFor(score)
         expect(["keep", "compress", "evict"]).toContain(band)
@@ -335,9 +335,9 @@ describe("bandFor", () => {
     )
   })
 
-  it("is monotone: a higher score never bands more aggressively", () => {
+  it("is monotone: a higher score never bands more aggressively", async () => {
     const severity = { keep: 0, compress: 1, evict: 2 } as const
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.double({ min: 0, max: 1, noNaN: true }),
         fc.double({ min: 0, max: 1, noNaN: true }),
@@ -350,8 +350,8 @@ describe("bandFor", () => {
     )
   })
 
-  it("bands the composite scoreRetention returns", () => {
-    fc.assert(
+  it("bands the composite scoreRetention returns", async () => {
+    await fc.assert(
       fc.property(retentionInput, (input) => {
         const scored = scoreRetention(input)
         expect(scored.action).toBe(bandFor(scored.score))
@@ -369,8 +369,8 @@ const reprieveInput = fc.record({
 })
 
 describe("reprieveScore", () => {
-  it("is strictly increasing in accessCount, since log1p is", () => {
-    fc.assert(
+  it("is strictly increasing in accessCount, since log1p is", async () => {
+    await fc.assert(
       fc.property(reprieveInput, fc.integer({ min: 1, max: 100 }), (input, extra) => {
         expect(reprieveScore({ ...input, accessCount: input.accessCount + extra })).toBeGreaterThan(
           reprieveScore(input)
@@ -380,8 +380,8 @@ describe("reprieveScore", () => {
     )
   })
 
-  it("is nondecreasing in importance", () => {
-    fc.assert(
+  it("is nondecreasing in importance", async () => {
+    await fc.assert(
       fc.property(reprieveInput, (input) => {
         const lower = reprieveScore({ ...input, importance: 1 })
         const higher = reprieveScore({ ...input, importance: 10 })
@@ -391,8 +391,8 @@ describe("reprieveScore", () => {
     )
   })
 
-  it("contributes 0 for a negative outcome, never a penalty", () => {
-    fc.assert(
+  it("contributes 0 for a negative outcome, never a penalty", async () => {
+    await fc.assert(
       fc.property(reprieveInput, fc.double({ min: -1, max: 0, noNaN: true }), (input, negative) => {
         expect(reprieveScore({ ...input, outcomeScore: negative })).toBe(
           reprieveScore({ ...input, outcomeScore: 0 })
@@ -402,8 +402,8 @@ describe("reprieveScore", () => {
     )
   })
 
-  it("is strictly positive, so the floor alone can never force expiry", () => {
-    fc.assert(
+  it("is strictly positive, so the floor alone can never force expiry", async () => {
+    await fc.assert(
       fc.property(reprieveInput, (input) => {
         expect(reprieveScore(input)).toBeGreaterThan(0)
       }),
@@ -411,8 +411,8 @@ describe("reprieveScore", () => {
     )
   })
 
-  it("decays with hours since access, all else equal", () => {
-    fc.assert(
+  it("decays with hours since access, all else equal", async () => {
+    await fc.assert(
       fc.property(reprieveInput, fc.double({ min: 1, max: 1000, noNaN: true }), (input, extra) => {
         expect(
           reprieveScore({ ...input, hoursSinceAccess: input.hoursSinceAccess + extra })
@@ -429,8 +429,8 @@ describe("shouldReprieve", () => {
     expect(MAX_REPRIEVES).toBe(3)
   })
 
-  it("forces expiry for every score when maxReprieves is 0, the kill switch", () => {
-    fc.assert(
+  it("forces expiry for every score when maxReprieves is 0, the kill switch", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0, max: 100, noNaN: true }),
         fc.integer({ min: 0, max: 10 }),

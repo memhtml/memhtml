@@ -1,7 +1,7 @@
 import { contentHash } from "@memhtml/html"
 import type { FixtureRepo } from "@memhtml/store/testing"
 import { HashMap } from "effect"
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { afterEach, describe, expect, it } from "vitest"
 
 import { advanceHead, type HeadVersion, isCandidatePath, loadHead } from "../src/index.js"
