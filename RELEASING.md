@@ -32,10 +32,10 @@ Externals are derived from the workspace manifests, as patterns that also match 
 
 Six paths are resolved from the reading module's own location at run time (`docs/design.md` §14 lists all six), and after bundling that location is `dist/`. So each is copied to the **package root**, one level above the bundle, which is exactly where `../migrations` and `../guest` land from a module in `dist/`. The table shows three of the six:
 
-| Asset                              | Resolved by                                 | Copied from       |
-| ---------------------------------- | ------------------------------------------- | ----------------- |
-| `migrations/`, `state-migrations/` | `new URL("../migrations", import.meta.url)` | `packages/index/` |
-| `guest/corpus.mjs`                 | `"..", "guest", "corpus.mjs"`               | `apps/cli/`       |
+| Asset                              | Resolved by                             | Copied from       |
+| ---------------------------------- | --------------------------------------- | ----------------- |
+| `migrations/`, `state-migrations/` | `new URL("../<name>", import.meta.url)` | `packages/index/` |
+| `guest/corpus.mjs`                 | `"..", "guest", "corpus.mjs"`           | `apps/cli/`       |
 
 The copies use a **directory** `from` with `to: OUT_DIR`, not a glob. A glob with `flatten: false` preserves each match's path relative to the glob's own base, so `packages/index/migrations/**` lands as `migrations/index/migrations/0001_files.sql` — a directory that exists, holds no `.sql` at its top level, and applies zero migrations. The symptom was `no such table: files` on the first write, three steps from the cause.
 
@@ -49,7 +49,7 @@ The copies use a **directory** `from` with `to: OUT_DIR`, not a glob. A glob wit
 
 `resources/read` earns its own coverage because it is a second RPC family with a router of its own that no tool check reaches: a resource route can be wholly unreachable while every tool check is green. The specific hazard the census answers is depth — a named router parameter's value stops at the next `/`, every memory path has at least two segments, and an archived one has at least four.
 
-`mise run package:smoke:live` adds the checks for the one edge nothing else can reach from an install: Bedrock embeddings through the installed binary. It spends real tokens and needs `AWS_BEARER_TOKEN_BEDROCK` (or SigV4 keys); the credential check FAILS rather than skips, because `--live` was asked for. lefthook's pre-push runs it when a credential is present and prints what goes unproven when it cannot.
+`mise run package:smoke:live` adds the checks for an edge nothing else can reach from an install: Bedrock embeddings through the installed binary. It spends real tokens and needs `AWS_BEARER_TOKEN_BEDROCK` (or SigV4 keys); the credential check FAILS rather than skips, because `--live` was asked for. lefthook's pre-push runs it when a credential is present and prints what goes unproven when it cannot.
 
 **`mise run check` cannot replace it.** Check resolves `@memhtml/*` through pnpm's links, where every asset is on disk whether or not a manifest names it. Three assets shipped broken under exactly that blindness. Smoke is a separate CI job because it needs the registry to resolve the external dependencies, while check is offline. Its default mode is credential-free too (`MEMHTML_EMBED=off`, `MEMHTML_LLM=off`), which is what CI gates on; `--live` is the mode that spends tokens, and it runs pre-push rather than in CI.
 
