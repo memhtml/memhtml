@@ -13,7 +13,7 @@ A snapshot carries a `format` metadata key (`FORMAT_METADATA_KEY`, currently `"1
 
 ## 2. A session is a pointer and a log
 
-A session holds its id, the ref it will land on, the commit it sees (`baseSha`), and an ordered log of operations. It holds nothing else (`packages/session/src/session.ts::Session`). Its whole state is one file, `.memhtml/sessions/<id>.json`, written atomically as a whole every time. A session's view of the corpus is its base version with the log applied on top (`withOverlay`, `packages/head/src/overlay.ts::withOverlay`), and building that view copies nothing the log didn't change.
+A session holds its id, the ref it will land on, the commit it sees (`baseSha`), and an ordered log of operations. While a commit lands, the log also names that commit (`pending`). It holds nothing else (`packages/session/src/session.ts::Session`). Its whole state is one file, `.memhtml/sessions/<id>.json`, written atomically as a whole every time. A session's view of the corpus is its base version with the log applied on top (`withOverlay`, `packages/head/src/overlay.ts::withOverlay`), and building that view copies nothing the log didn't change.
 
 The log has seven operation kinds:
 

@@ -409,7 +409,7 @@ The package smoke is outside `pnpm check` because it needs the registry, and `ch
 
 ## 15. The corpus as a value
 
-Sections 1 to 14 describe the parts that hold for every write: the file format, the git store, the SQLite index and its retrieval, the state plane, the trace plane, and the tool surface. Sections 15 to 24 describe how 0.16 holds the corpus in memory, how a session writes, and how conflicts are settled. A memory file is the same file it was, and git is still the system of record.
+Sections 1 to 14 describe the parts that hold for every write. They include the file format, the git store, the SQLite index and its retrieval, the state plane, the trace plane, and the tool surface. Sections 15 to 24 describe how 0.16 holds the corpus in memory, how a session writes, how conflicts are settled, and how curation runs on a branch. A memory file is the same file it was, and git is still the system of record.
 
 ### Why
 
@@ -425,10 +425,10 @@ One 124 s `memory_search` held the single SQLite writer and blocked the index up
 
 The corpus is a value. Every version is immutable, a session sees exactly one version plus its own deltas, versions share untouched records by pointer, and change is by append. The design has five clusters, top to bottom:
 
-1. Agents. Many sessions run at once. Each holds a pointer to a head version and an overlay log of its own operations, and nothing else. `packages/session/src` owns the session (§17).
+1. Agents. Many sessions run at once. Each holds its id, its ref, a pointer to a head version, and an overlay log of its own operations, and no copy of the corpus. `packages/session/src` owns the session (§17).
 2. Memory. One head holds the parsed corpus as a persistent `effect` `HashMap` from path to `MemoryRecord`, with derived indexes that are persistent structures too. `packages/head/src` owns it (§16), and the head server keeps one loaded (§22).
 3. The commit path. It's mechanical and makes no model call: validate, check that the ref is still at the validated version, mark frame-key contradictions, write blobs, write a tree, commit, and compare-and-swap the ref (§17).
-4. Disk. The git object store is the truth. An Arrow snapshot per commit is the cold-start cache, and an Arrow file of embeddings is the vector cache. `packages/snapshot/src` owns both (§20). A session's durable state is its log, one JSON file.
+4. Disk. The git object store is the truth. An Arrow snapshot of one commit, named by its sha, is the cold-start cache, and an Arrow file of embeddings is the vector cache. `packages/snapshot/src` owns both (§20). A session's durable state is its log, one JSON file.
 5. Curation. Judgment runs as a session on a `curate/<date>` branch, and a human or a gate lands it with `curate merge` (§23). It's never in the write path.
 
 ### What stays
@@ -437,7 +437,7 @@ Four decisions from sections 1 to 14 carry over unchanged. They're the ones the 
 
 Git is the system of record (§2). The head, the snapshot, the vector cache, and the session log are all projections of commits or deltas over one, and each can be rebuilt from the object store or discarded.
 
-One fact per file (§3). A `MemoryRecord` is a flat projection of one file (`packages/contracts/src/record.ts`), a `put` writes one file, and a changed claim is a new file plus an archive of the old one, never an edit in place.
+One fact per file (§3). A `MemoryRecord` is a flat projection of one file (`packages/contracts/src/record.ts::MemoryRecord`), a `put` writes one file, and a changed claim is a new file plus an archive of the old one, never an edit in place.
 
 The closed HTML vocabulary (§3, §4). `parseMemory` is the same parser, `contentHash` is the same hash, and a session's `put` fails validation for the same format reasons a v1 write does.
 
@@ -447,24 +447,26 @@ A human at the merge of curation (§10). Curation proposes on a branch and the g
 
 Two decisions that the v1 write path fixes at write time become gate decisions over time.
 
-The relation set. The closed set of `memhtml-*` rels is a schema constant every parser and writer shares. The commit path is the one place that admits an edge, so a relation can start as a gate rule with a validator before it becomes a vocabulary constant. The frame-key check that adds a `memhtml-contradicts` edge at commit time is the first example of the gate writing an edge nobody authored.
+The relation set. The closed set of `memhtml-*` rels is a schema constant every parser and writer shares. For a session's writes the commit path is the one place that admits an edge, so a relation can start as a gate rule with a validator before it becomes a vocabulary constant. The frame-key check that adds a `memhtml-contradicts` edge at commit time is the first example of the gate writing an edge nobody authored.
 
-Placement. A writer still picks a directory, and the inbox still absorbs an unsure guess. Filing a record is a curator's `move` on a `curate/<date>` branch (§17, §23), checked by the same gate as any other commit. Retrieval over the head never reads a path, so a wrong placement costs a curation pass rather than a recall.
+Placement. A writer still picks a directory, and the inbox still absorbs an unsure guess. Filing a record is a curator's `move` on a `curate/<date>` branch (§17, §23), checked by the same gate as any other commit. A head search that names no workspace bars no directory but `archive/`, so for it a wrong placement costs a curation pass rather than a recall.
 
 ### The command families
 
-The v2 surface is four families in `apps/cli/src/commands.ts`, plus `path`. `run.ts` dispatches them, `runV2` in `apps/cli/src/v2.ts` answers most of them, and `head serve`, `curate run`, `curate collapse`, `session prune`, `path`, and `config` run through functions of their own. The reference for every flag is `AGENTS.md`, which `mise run agents-doc` generates from `COMMANDS` (`apps/cli/src/commands.ts::COMMANDS`), and `memhtml manifest` prints the same table from the binary.
+The v2 surface is four families in `apps/cli/src/commands.ts`, plus `path`. `run.ts` dispatches them, `runV2` in `apps/cli/src/v2.ts` answers most of them, and `head serve`, `curate run`, `curate collapse`, `session prune`, `path`, and `config` run through functions of their own.
+
+The reference for every flag is `AGENTS.md`, which `mise run agents-doc` generates from `COMMANDS` (`apps/cli/src/commands.ts::COMMANDS`), and `memhtml manifest` prints the same table from the binary.
 
 | family                                                       | what it does                                                                         |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `session start`, `put`, `exec`, `commit`, `rebase`, `status` | open a session on a ref, append ops to its log, land the log as one commit           |
+| `session start`, `put`, `exec`, `commit`, `rebase`, `status` | open a session on a ref, append ops, rebase or report it, land the log as one commit |
 | `session prune`                                              | remove session state nothing reads again (§17)                                       |
 | `head status`, `search`, `snapshot`, `embed`, `serve`        | load, query, and cache the head, and run the head server (§16, §20, §22)             |
-| `curate run`, `collapse`, `merge`                            | run the curator or the collapse on a `curate/<date>` branch, and land a branch (§23) |
+| `curate run`, `collapse`, `merge`                            | run the curator or the collapse on a branch under `curate/`, and land a branch (§23) |
 | `config`                                                     | report the store's effective policy and where each value came from (§19)             |
 | `path`                                                       | answer where one write would land over the head, and the ordinal it took (§2)        |
 
-None of the session or head commands opens `index.db`. The head comes from the head server, a snapshot, or git, and every payload that reports a head says which in `head.source` (`server`, `snapshot`, `snapshot+advance`, or `git`).
+None of the session or head commands opens `index.db`. The head comes from the head server, a snapshot, or git. A payload's `head.source` says which (`server`, `snapshot`, `snapshot+advance`, or `git`), and `head status` reports it as a top-level `source`.
 
 ## 16. The head
 
