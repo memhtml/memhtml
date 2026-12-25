@@ -1,4 +1,4 @@
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import { compensatedSum, cosine, cosineDistance } from "../src/cosine.js"
@@ -62,8 +62,8 @@ const unrulyCandidates = fc
   .map((list) => [...list].sort((left, right) => right.score - left.score))
 
 describe("cosine", () => {
-  it("returns 0 rather than NaN for a zero-magnitude vector", () => {
-    fc.assert(
+  it("returns 0 rather than NaN for a zero-magnitude vector", async () => {
+    await fc.assert(
       fc.property(vector, (values) => {
         const zeros = values.map(() => 0)
         expect(cosine(zeros, values)).toBe(0)
@@ -74,8 +74,8 @@ describe("cosine", () => {
     )
   })
 
-  it("never returns NaN for any pair of vectors, including unruly components", () => {
-    fc.assert(
+  it("never returns NaN for any pair of vectors, including unruly components", async () => {
+    await fc.assert(
       fc.property(unrulyVector, unrulyVector, (a, b) => {
         const similarity = cosine(a, b)
         expect(Number.isNaN(similarity)).toBe(false)
@@ -101,8 +101,8 @@ describe("cosine", () => {
     expect(cosineDistance([Number.NaN, 0, 0, 0], [1, 0, 0, 0])).toBe(1)
   })
 
-  it("is symmetric and bounded by [-1, 1] exactly, not approximately", () => {
-    fc.assert(
+  it("is symmetric and bounded by [-1, 1] exactly, not approximately", async () => {
+    await fc.assert(
       fc.property(vector, vector, (a, b) => {
         const similarity = cosine(a, b)
         expect(cosine(b, a)).toBe(similarity)
@@ -120,8 +120,8 @@ describe("cosine", () => {
     expect(cosineDistance(a, b)).toBe(0)
   })
 
-  it("keeps the distance in [0, 2] for any pair", () => {
-    fc.assert(
+  it("keeps the distance in [0, 2] for any pair", async () => {
+    await fc.assert(
       fc.property(vector, vector, (a, b) => {
         const distance = cosineDistance(a, b)
         expect(distance).toBeGreaterThanOrEqual(0)
@@ -131,8 +131,8 @@ describe("cosine", () => {
     )
   })
 
-  it("scores a vector against itself at 1 and against its negation at -1", () => {
-    fc.assert(
+  it("scores a vector against itself at 1 and against its negation at -1", async () => {
+    await fc.assert(
       fc.property(nonZeroVector, (values) => {
         expect(cosine(values, values)).toBeCloseTo(1, 10)
         expect(
@@ -152,7 +152,7 @@ describe("cosine", () => {
     expect(cosine(subnormal, [1, 0, 0, 0])).toBe(0)
   })
 
-  it("is scale-invariant, which is what makes it a direction measure", () => {
+  it("is scale-invariant, which is what makes it a direction measure", async () => {
     // Components bounded away from zero: scaling a near-subnormal vector underflows its
     // magnitude to 0 and the zero-magnitude guard fires, which is a float limit rather than a
     // similarity claim. A real Cohere vector's components sit near unit scale.
@@ -162,7 +162,7 @@ describe("cosine", () => {
         .chain((magnitude) => fc.constantFrom(magnitude, -magnitude)),
       { minLength: 4, maxLength: 6 }
     )
-    fc.assert(
+    await fc.assert(
       fc.property(
         wellScaled,
         wellScaled,
@@ -180,8 +180,8 @@ describe("cosine", () => {
     )
   })
 
-  it("reports distance as one minus similarity, the space the vector SQL works in", () => {
-    fc.assert(
+  it("reports distance as one minus similarity, the space the vector SQL works in", async () => {
+    await fc.assert(
       fc.property(vector, vector, (a, b) => {
         expect(cosineDistance(a, b)).toBeCloseTo(1 - cosine(a, b), 12)
       }),
@@ -196,8 +196,8 @@ describe("compensatedSum", () => {
     expect([0.25, 0.15, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1].reduce((a, b) => a + b, 0)).not.toBe(1)
   })
 
-  it("agrees with naive addition to within float tolerance", () => {
-    fc.assert(
+  it("agrees with naive addition to within float tolerance", async () => {
+    await fc.assert(
       fc.property(fc.array(fc.double({ min: -1000, max: 1000, noNaN: true })), (values) => {
         expect(compensatedSum(values)).toBeCloseTo(
           values.reduce((sum, value) => sum + value, 0),
@@ -214,8 +214,8 @@ describe("compensatedSum", () => {
 })
 
 describe("applyMmr", () => {
-  it("preserves fusion order at lambda 1", () => {
-    fc.assert(
+  it("preserves fusion order at lambda 1", async () => {
+    await fc.assert(
       fc.property(candidates, fc.integer({ min: 1, max: 12 }), (pool, limit) => {
         expect(applyMmr(pool, limit, 1).map((c) => c.path)).toEqual(
           pool.slice(0, limit).map((c) => c.path)
@@ -225,8 +225,8 @@ describe("applyMmr", () => {
     )
   })
 
-  it("returns a duplicate-free subsequence by membership, inventing nothing", () => {
-    fc.assert(
+  it("returns a duplicate-free subsequence by membership, inventing nothing", async () => {
+    await fc.assert(
       fc.property(
         candidates,
         fc.integer({ min: 1, max: 12 }),
@@ -244,8 +244,8 @@ describe("applyMmr", () => {
     )
   })
 
-  it("returns min(limit, poolSize) candidates", () => {
-    fc.assert(
+  it("returns min(limit, poolSize) candidates", async () => {
+    await fc.assert(
       fc.property(
         candidates,
         fc.integer({ min: 0, max: 15 }),
@@ -258,8 +258,8 @@ describe("applyMmr", () => {
     )
   })
 
-  it("returns nothing for a non-positive limit", () => {
-    fc.assert(
+  it("returns nothing for a non-positive limit", async () => {
+    await fc.assert(
       fc.property(candidates, fc.integer({ min: -5, max: 0 }), (pool, limit) => {
         expect(applyMmr(pool, limit)).toEqual([])
       }),
@@ -267,8 +267,8 @@ describe("applyMmr", () => {
     )
   })
 
-  it("keeps vectorless candidates in their relative fusion order", () => {
-    fc.assert(
+  it("keeps vectorless candidates in their relative fusion order", async () => {
+    await fc.assert(
       fc.property(candidates, fc.double({ min: 0, max: 0.99, noNaN: true }), (pool, lambda) => {
         const blindOrder = (list: ReadonlyArray<MmrCandidate>): ReadonlyArray<string> =>
           list.filter((c) => c.vector === undefined).map((c) => c.path)
@@ -293,8 +293,8 @@ describe("applyMmr", () => {
     expect(selected.map((c) => c.path)).toEqual(["first", "blind", "duplicate"])
   })
 
-  it("never demotes a vectorless candidate below a duplicate of an already-selected vector", () => {
-    fc.assert(
+  it("never demotes a vectorless candidate below a duplicate of an already-selected vector", async () => {
+    await fc.assert(
       fc.property(
         // A representable magnitude, not merely a non-zero component: a subnormal squares to 0,
         // so the duplicate would score similarity 0 and carry no penalty to compare against.
@@ -321,8 +321,8 @@ describe("applyMmr", () => {
     )
   })
 
-  it("picks the most relevant candidate first, whatever lambda", () => {
-    fc.assert(
+  it("picks the most relevant candidate first, whatever lambda", async () => {
+    await fc.assert(
       fc.property(
         candidates.filter((pool) => pool.length > 0),
         fc.double({ min: 0.01, max: 1, noNaN: true }),
@@ -402,8 +402,8 @@ describe("applyMmr", () => {
     return selected
   }
 
-  it("selects in exactly the order the from-scratch fold does, on random inputs", () => {
-    fc.assert(
+  it("selects in exactly the order the from-scratch fold does, on random inputs", async () => {
+    await fc.assert(
       fc.property(
         candidates,
         fc.integer({ min: 1, max: 12 }),
@@ -418,7 +418,7 @@ describe("applyMmr", () => {
     )
   })
 
-  it("selects in the same order as the from-scratch fold when a vector carries NaN", () => {
+  it("selects in the same order as the from-scratch fold when a vector carries NaN", async () => {
     /**
      * The one input class where the two folds could part company. The cached fold updates a
      * running max with `similarity > cached`, which is `false` for NaN; the from-scratch fold
@@ -426,7 +426,7 @@ describe("applyMmr", () => {
      * NaN similarity would rank the same candidate second in one fold and last in the other.
      * `cosine` never returns NaN, which is what collapses the two back onto each other here.
      */
-    fc.assert(
+    await fc.assert(
       fc.property(
         unrulyCandidates,
         fc.integer({ min: 1, max: 12 }),
@@ -459,8 +459,8 @@ describe("applyMmr", () => {
     )
   })
 
-  it("defaults lambda to the pinned relevance/diversity split", () => {
-    fc.assert(
+  it("defaults lambda to the pinned relevance/diversity split", async () => {
+    await fc.assert(
       fc.property(candidates, fc.integer({ min: 1, max: 12 }), (pool, limit) => {
         expect(applyMmr(pool, limit).map((c) => c.path)).toEqual(
           applyMmr(pool, limit, MMR_LAMBDA).map((c) => c.path)

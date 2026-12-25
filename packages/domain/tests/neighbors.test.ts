@@ -1,4 +1,4 @@
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import { cosine } from "../src/cosine.js"
@@ -88,8 +88,8 @@ const referenceTopPairs = (
 }
 
 describe("topNeighborPairs", () => {
-  it("matches the ordered-pair reference exactly, sims included", () => {
-    fc.assert(
+  it("matches the ordered-pair reference exactly, sims included", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 6 }).chain(corpus), options, (vectors, opts) => {
         expect(topNeighborPairs(vectors, opts)).toEqual(referenceTopPairs(vectors, opts))
       }),
@@ -97,8 +97,8 @@ describe("topNeighborPairs", () => {
     )
   }, 30_000)
 
-  it("reports the sim cosine itself reports, bit for bit", () => {
-    fc.assert(
+  it("reports the sim cosine itself reports, bit for bit", async () => {
+    await fc.assert(
       fc.property(
         fc.array(finiteFloat, { minLength: 3, maxLength: 3 }),
         fc.array(finiteFloat, { minLength: 3, maxLength: 3 }),
@@ -187,8 +187,8 @@ describe("rankCandidatePairs", () => {
     return referenceRank(rows, opts)
   }
 
-  it("matches the reference exactly over an enumerated pair set", () => {
-    fc.assert(
+  it("matches the reference exactly over an enumerated pair set", async () => {
+    await fc.assert(
       fc.property(
         fc
           .integer({ min: 1, max: 6 })

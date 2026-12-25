@@ -18,7 +18,7 @@ import {
 } from "apache-arrow"
 import { instance as getVisitor } from "apache-arrow/visitor/get"
 import { Effect, Result } from "effect"
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { afterAll, describe, expect, it } from "vitest"
 
 import {
@@ -127,14 +127,14 @@ const recordArb: fc.Arbitrary<MemoryRecord> = fc
   .tuple(bodyArb, fc.nat({ max: 1_000_000 }))
   .map(([body, index]) => recordFrom(body, index))
 
-const generate = (count: number): ReadonlyArray<MemoryRecord> =>
-  fc.sample(bodyArb, { numRuns: count, seed: 20260923 }).map(recordFrom)
+const generate = async (count: number): Promise<ReadonlyArray<MemoryRecord>> =>
+  (await fc.sample(bodyArb, { numRuns: count, seed: 20260923 })).map(recordFrom)
 
 const root = await mkdtemp(join(tmpdir(), "memhtml-snapshot-"))
 afterAll(() => rm(root, { recursive: true, force: true }))
 
 // Measured once at collection time so the numbers can sit in the test names, as the spec asks.
-const thousand = generate(1000)
+const thousand = await generate(1000)
 const thousandPath = snapshotPathFor(root, SHA)
 const written = await run(writeSnapshot({ records: thousand, sha: SHA, path: thousandPath }))
 const readStart = performance.now()

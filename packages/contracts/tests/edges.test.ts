@@ -1,4 +1,4 @@
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -52,8 +52,8 @@ describe("edge vocabularies", () => {
     }
   })
 
-  it("agrees between relClassFor and relsForClass in both directions", () => {
-    fc.assert(
+  it("agrees between relClassFor and relsForClass in both directions", async () => {
+    await fc.assert(
       fc.property(anyRel, (rel) => {
         const edgeClass = relClassFor(rel)
         expect(relsForClass(edgeClass)).toContain(rel)
@@ -72,8 +72,8 @@ describe("edge vocabularies", () => {
 })
 
 describe("link rel tokens", () => {
-  it("round-trips every rel through its HTML token", () => {
-    fc.assert(
+  it("round-trips every rel through its HTML token", async () => {
+    await fc.assert(
       fc.property(anyRel, (rel) => {
         expect(relForToken(relTokenFor(rel))).toBe(rel)
       }),
@@ -109,8 +109,8 @@ const edge = (over: Partial<Edge> & { readonly rel: EdgeRel }): Edge => ({
 })
 
 describe("edge well-formedness", () => {
-  it("accepts any rel paired with its own class", () => {
-    fc.assert(
+  it("accepts any rel paired with its own class", async () => {
+    await fc.assert(
       fc.property(anyRel, (rel) => {
         expect(isWellFormedEdge(edge({ rel }))).toBe(true)
       }),
