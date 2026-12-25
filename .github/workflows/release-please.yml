@@ -42,7 +42,7 @@ jobs:
       # The workspace manifests still move even though none of them publishes and the
       # bundle carries none of them: it is bookkeeping, so a reader opening one sees which
       # release that code belongs to.
-      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         id: release
 
   publish:
