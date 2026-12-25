@@ -572,9 +572,9 @@ const dispatch = (
             path: result.path,
             created: result.created,
             deduped: result.deduped,
-            // Two open tasks with identical bodies are two real work items, so the dedup carve-out
-            // means this is normally false. It is reported anyway, because a caller cannot tell a
-            // fresh file from a returned one without it.
+            // A task is never deduped, onto another task or onto a memory with the same article, so
+            // `deduped` is always false and `existingPath` always null. Both are reported anyway, so
+            // the envelope keeps the fields `write` answers with.
             existingPath: result.existingPath ?? null,
             taskStatus: str(parsed, "status") ?? "todo",
             dueAt: str(parsed, "due") ?? null,

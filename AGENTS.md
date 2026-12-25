@@ -177,7 +177,7 @@ Scaffold a memory repo at --repo/$MEMHTML_ROOT: git init, PARA dirs, merge drive
 
 ### `memhtml write`
 
-Write one memory. Content-hash duplicates return the existing path, uncommitted.
+Write one memory. Content-hash duplicates return the existing path, uncommitted; a task is always written.
 
 - `--title` (string) — The memory's title. Becomes the <title> and the filename slug. _(**required**)_
 - `--claim` (string) — The one load-bearing sentence. Becomes the <mark> span and files.gist. Exactly one of --claim or --article-html.
