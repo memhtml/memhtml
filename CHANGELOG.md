@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.18.4](https://github.com/memhtml/memhtml/compare/memhtml-v0.18.3...memhtml-v0.18.4) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** bump ai to 7.1.4, the Bedrock provider to 5.0.160 and the AWS SDK pair to 3.1189.0 ([#482](https://github.com/memhtml/memhtml/issues/482)) ([697e6a7](https://github.com/memhtml/memhtml/commit/697e6a74a150b786379da3b752f44b30b49a8361))
+* **deps:** bump node-html-parser to 9.0.21 ([#500](https://github.com/memhtml/memhtml/issues/500)) ([0d51760](https://github.com/memhtml/memhtml/commit/0d51760b91f5d9208c0a310ff885aada9abc6282))
+* **deps:** move Effect to 4.2.1 ([#475](https://github.com/memhtml/memhtml/issues/475)) ([f47cf65](https://github.com/memhtml/memhtml/commit/f47cf65a7fd552523c6a39f36243936a9eb25acf))
+
 ## [0.18.3](https://github.com/memhtml/memhtml/compare/memhtml-v0.18.2...memhtml-v0.18.3) (2026-11-23)
 
 
