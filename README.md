@@ -44,7 +44,7 @@ memhtml integrations install --dry-run        # what it would write, and the ren
 | Cursor      | `~/.cursor/mcp.json` entry, `sessionStart` in `~/.cursor/hooks.json`, a skill; with `--project`, `.cursor/rules/memhtml.mdc` | restart for the MCP entry                 |
 | OpenCode    | `mcp.memhtml` in `opencode.json`, a generated plugin, a block in `AGENTS.md`, a skill                                        | restart, plugins load at startup          |
 
-A hook reads the host's payload on stdin, runs recall or transcript indexing under a time bound, and prints the host's own protocol, so the agent gets the memories that matter wherever its host lets a hook inject them. No hook writes a memory: memhtml is single-writer, and distilling a transcript into a durable fact belongs to a curator on a reviewable branch. Once its arguments parse, any failure inside a hook gives the host an empty answer and exits 0, so a failing hook never surfaces as a host error.
+A hook reads the host's payload on stdin, runs recall or transcript indexing under a time bound, and prints the host's own protocol, so the agent gets the memories that matter wherever its host lets a hook inject them. No hook writes a memory: a write would put a commit on the critical path of a turn, and distilling a transcript into a durable fact belongs to a curator on a reviewable branch. Once its arguments parse, any failure inside a hook gives the host an empty answer and exits 0, so a failing hook never surfaces as a host error.
 
 ```bash
 memhtml integrations doctor     # binary path and version, store root, MCP entry, hooks, block, skill, live handshake
