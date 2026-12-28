@@ -526,21 +526,23 @@ The gate runs the lexical path with no vectors, so `curate merge` stays credenti
 
 ## 17. Sessions
 
-A session is a pointer to one corpus version plus an overlay log of its own operations. `@memhtml/session` owns the log, the validator, and the commit path. It spawns git itself with `node:child_process` (`packages/session/src/plumbing.ts`), because the store's `Git` service strips `GIT_INDEX_FILE` from every child, and it never imports `@memhtml/store`.
+A session is a pointer to one corpus version plus an overlay log of its own operations. `@memhtml/session` owns the log, the validator, and the commit path. It spawns git itself with `node:child_process` (`packages/session/src/plumbing.ts::spawnGit`), because the store's `Git` service strips `GIT_INDEX_FILE` from every child, and it never imports `@memhtml/store`.
 
 ### Session state on disk
 
-A session's whole durable state is its log, `.memhtml/sessions/<id>.json`: `{ id, baseSha, ref, ops, pending? }`, written whole through `write-file-atomic`. The log's presence means the session wrote, and an agent runtime can read it to decide whether a run has anything to commit. `session status` reports the log's ops by kind and the paths they touch.
+A session's whole durable state is its log, `.memhtml/sessions/<id>.json`: `{ id, baseSha, ref, ops, pending? }`, written whole through `write-file-atomic`. A log that holds ops means the session has something to commit, and an agent runtime can read it to decide whether a run has anything to commit. `session status` counts the log's ops by kind and lists the paths they touch.
 
 Three more files can sit beside it:
 
 - `<id>.lock` is a `proper-lockfile` directory held while one writer has the session (`withSessionLock`). A second writer fails at once with `session.locked`. A lock left by a killed process goes stale after 30 s (`SESSION_LOCK_STALE_MS`) and the next writer of that id reclaims it.
-- `<id>.dropped.jsonl` records each op a `session commit --drop-refused` took out of the log, with the instant and the reason.
+- `<id>.dropped.jsonl` lists each op a `session commit --drop-refused` took out of the log: its kind, its path, the instant, and the reasons.
 - `<id>.idx` and a ref under `refs/memhtml/sessions/` are what pre-release v2 builds wrote. Nothing writes them now, and `session prune` removes old ones. The `Memhtml-Session:` trailer on each session commit records the session's id.
 
-Every writer computes the file it writes from a log it read before it took the lock. A `session exec` reads the log, runs a script for seconds, and then appends its harvest, so the lock alone would still lose an update when two execs read one log. So `appendOps`, `saveSession`, and `commitSession` read the log again under the lock (`requireLogUnmoved`) and write only when it still holds the ops the caller read. Otherwise they refuse with `session.moved` and write nothing.
+Every writer but `session start` computes the file it writes from a log it read before it took the lock. A `session exec` reads the log, runs a script for seconds, and then appends its harvest, so the lock alone would still lose an update when two execs read one log. So `appendOps`, `saveSession`, `replaceOps`, and `commitSession` read the log again under the lock (`packages/session/src/session.ts::readUnmoved`) and write only when it still holds the ops the caller read. Otherwise they refuse with `session.moved` and write nothing.
 
-A session id matches `SESSION_ID` (`packages/session/src/session.ts`). `session start` checks its base with `rev-parse` and refuses an id that already has a log (`session.exists`) unless `--force`. A new store's `.gitignore` names `.memhtml/sessions/`, `.memhtml/snapshots/`, `.memhtml/vectors/`, and `.memhtml/head.sock`. A store scaffolded earlier carries a committed `.gitignore` without them, so `ensureExcluded` (`packages/session/src/exclude.ts`) appends the missing patterns to `.git/info/exclude` once, and `git status` stays clean.
+A session id matches `SESSION_ID` (`packages/session/src/session.ts::SESSION_ID`). `session start` checks its base with `rev-parse` and refuses an id that already has a log (`session.exists`) unless `--force`.
+
+A new store's `.gitignore` names `.memhtml/sessions/`, `.memhtml/snapshots/`, `.memhtml/vectors/`, and `.memhtml/head.sock`. A store scaffolded earlier carries a committed `.gitignore` without them, so the first writer of each path appends its pattern to `.git/info/exclude` once (`packages/session/src/exclude.ts::ensureExcluded`), and `git status` stays clean.
 
 ### Validation
 
@@ -551,11 +553,17 @@ A session id matches `SESSION_ID` (`packages/session/src/session.ts`). `session 
 | `format`        | the file or path is invalid, a put's `<p>` or `<mark>` text holds a block tag as characters outside code (`blockTagInArticle`), an op can't act on what it names, or a move or an archive leaves a live edge to the old path |
 | `duplicate`     | the put's content hash is already active at any path, its own included, or a put earlier in the batch has it                                                                                                                 |
 | `claim-edit`    | a put over an active path with a different content hash                                                                                                                                                                      |
-| `reserved-path` | `.memhtml/`, `memhtml.config.json`, `index.html`, or `sitemap.xml` under any scope; `areas/arcs/` and `resources/people/` unless the scope is `curate`                                                                       |
+| `reserved-path` | `.memhtml/` or `memhtml.config.json` at the store root, or an `index.html` or `sitemap.xml` at any depth, under any scope; `areas/arcs/` and `resources/people/` unless the scope is `curate`                                |
 | `batch-cap`     | more than 200 ops (`BATCH_CAP`)                                                                                                                                                                                              |
 | `write-bar`     | the store's write bar refuses the record (§19)                                                                                                                                                                               |
 
-The scope is `session` for every ref except one under `refs/heads/curate/`, which is `curate` (`sessionScopeOf` in `apps/cli/src/v2.ts`). An `archive` op's article must be its source's, because the commit writes the source as the batch left it. Its destination must be the year's first free slot for the source: `archive/<YYYY>/<source>`, or the lowest `archive/<YYYY>.<n>/<source>` no record holds. A held slot is that record's history, so an archive onto it is a `format` violation, and so is one that skips a free generation. Both reasons name the free slot, so a script that `mv`s a file onto a held slot is told where to go. A source is archived at most once per batch. Once the whole batch is walked, a live record still carrying an edge to a path an archive vacated is a `format` violation on the archive naming the holder, the rel, and the repoint to the archive slot, the rule a move is held to ("Move" below). The one exception is a holder the scope may not write, an arc or a people record under `session`: no batch of that writer can repoint it, so the archive leaves its edge to the curator, whose briefing lists it among the dangling edges with the archived form to repoint it to, and whose charter lets that repair touch a people record (rule 2). Head ops judge their source as the batch has left it, so a batch may drop an edge it added and may not drop one twice, and a `label` of a value the record already carries is a violation.
+The scope is `session` for every ref except one under `refs/heads/curate/`, which is `curate` (`apps/cli/src/v2.ts::sessionScopeOf`).
+
+An `archive` op's article must be its source's, because the commit writes the source as the batch left it. Its destination must be the first free slot for the source in the year the destination names: `archive/<YYYY>/<source>`, or the lowest `archive/<YYYY>.<n>/<source>` no record holds, with `n` from 2. A held slot is that record's history, so an archive onto it is a `format` violation, and so is one that skips a free generation. Both reasons name the free slot, so a script that `mv`s a file onto a held slot is told where to go. A source is archived at most once per batch.
+
+Once the whole batch is walked, a live record still carrying an edge to a path an archive vacated is a `format` violation on the archive naming the holder, the rel, and the repoint to the archive slot, the rule a move is held to ("Move" below). The one exception is a holder the scope may not write, an arc or a people record under `session`: no batch of that writer can repoint it, so the archive leaves its edge to the curator, whose briefing lists it among the dangling edges with the archived form to repoint it to, and whose charter lets that repair touch a people record (rule 2).
+
+The four ops that edit a file's `<head>` (`link`, `unlink`, `label`, `unlabel`) judge their source as the batch has left it, so a batch may drop an edge it added and may not drop one twice, and a `label` of a value the record already carries is a `format` violation.
 
 ### The commit order
 
