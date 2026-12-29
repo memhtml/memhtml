@@ -20,7 +20,7 @@ Three actors share the tree, and Figure 1 shows the cycle they form through `mai
 
 ## 2. The checkout lock keeps writers out of each other's files
 
-One checkout has one git index, and before 0.16 nothing stopped two processes from staging into it at once. A `memhtml write` that ran while another process had staged a file could sweep that file into its own commit. The checkout lock, `.memhtml/checkout.lock`, closes that gap. Every v1 write holds it from its first stage to its commit (`StoreShape.exclusive`, `packages/store/src/store.ts::StoreShape::exclusive`), and so do `init`, `task status`, `publish`, `state export`, `doctor --fix`, every session commit, and the `curate merge` fast-forward.
+One checkout has one git index, and before 0.16 nothing stopped two processes from staging into it at once. A `memhtml write` that ran while another process had staged a file could sweep that file into its own commit. The checkout lock, `.memhtml/checkout.lock`, closes that gap. Every v1 write holds it from its first stage to its commit (`StoreShape.exclusive`, `packages/store/src/store.ts::StoreShape::exclusive`), and so do `init`, `task status`, `publish`, `state export`, `doctor --fix`, every session commit, an append that settles a killed commit, and the `curate merge` fast-forward.
 
 A writer waits up to 15 seconds for the lock and then gives up with `checkout.locked`. A v1 write has then written nothing, and running it again is safe. [Sessions and the commit path](/internals/sessions-and-the-commit-path/#5-the-checkout-lock) lists the timings and the one crash window that remains.
 
