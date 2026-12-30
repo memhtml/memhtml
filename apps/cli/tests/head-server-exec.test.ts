@@ -201,7 +201,8 @@ const writeScript = (path: string, html: string) =>
 describe("session exec through the head server", () => {
   it("answers the same report as a local run, for a read, a heredoc write, a sed label, and js", async () => {
     const { repo } = await corpus()
-    const server = await serve(repo.root)
+    const logs: Array<LogEntry> = []
+    const server = await serve(repo.root, { logs })
     for (const id of ["srv", "loc"]) {
       expect((await cli(repo.root, ["session", "start", "--id", id])).exitCode).toBe(0)
     }
@@ -256,7 +257,12 @@ describe("session exec through the head server", () => {
       "grep -c 'project:fixture' /mnt/memhtml/areas/inbox/harbor.html"
     )
     expect(dataOf(reads.body).stdout).toBe("1\n")
-    expect(server.stats().exec.jobs).toBe(scripts.length + 1)
+    // The pool counts sandbox attempts: one per exec, plus one for each attempt the bridge-fault
+    // retry discarded and ran again on a fresh tree (`withBridgeRetry` logs a warning per re-run).
+    // Counted with those, the number is exact, so a script the client or the route sent to the pool
+    // a second time for any other reason still fails here.
+    const rerun = logs.filter((entry) => entry.message.startsWith("exec.bridge:")).length
+    expect(server.stats().exec.jobs).toBe(scripts.length + 1 + rerun)
   })
 
   it("completes an archived file's inbound edges in the harvest, here and through the server", async () => {
