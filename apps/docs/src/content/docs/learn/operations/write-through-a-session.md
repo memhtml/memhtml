@@ -214,7 +214,7 @@ After the script exits, the harvester compares every file with what it seeded an
 
 An archive takes its year's first free slot. When a record archived earlier in the year already holds `archive/<YYYY>/<path>`, move the file to `archive/<YYYY>.2/<path>` instead, then `.3`, and so on. A script that moves a file onto a held slot gets an `archive` the harvest is blocked on, and its violation names the free slot.
 
-A `move` keeps the record's bytes, so its content hash and its history come with it. Every live record that links to the old path has to drop that edge in the same script: cut the old `<link>` line, and add one with the new path to keep the edge. Otherwise the harvest is blocked and names the edge to fix.
+A `move` keeps the record's bytes, so its content hash and its history come with it. `session exec` adds the `unlink` and `link` pair that repoints each live record's edge from the old path to the new one. An edge held by a record a session may not write, such as one under `areas/arcs/`, blocks the harvest, which names the edge to fix.
 
 The harvest is added to the log only when the script exits 0 and no harvested operation breaks a rule a rebase can't fix. `blocking` lists those violations, and `appended` is 0 when it lists any. A non-zero `exitCode` means your script failed, and `memhtml` itself still exits 0.
 
@@ -409,7 +409,7 @@ memhtml session prune --older-than 7d --dry-run
 
 Past the cutoff it removes logs with no operations left, lock directories a killed writer left behind, and the `<id>.idx` index files and `refs/memhtml/sessions/<id>` refs that earlier builds wrote. The `.dropped.jsonl` trails are kept.
 
-It never removes a log that still holds operations. That log is a run whose writes haven't landed, so it's listed under `unlanded` with its id, operation count, `pending`, and age. Land it with `memhtml session rebase --id <id>` and then `memhtml session commit --id <id> --message <summary> --drop-refused`. An id whose lock is held is listed under `busy`, and a log that doesn't decode is kept and listed under `unreadable`.
+It never removes a log that still holds operations. That log is a run whose writes haven't landed, so one older than the cutoff is listed under `unlanded` with its id, operation count, `pending`, and age. Land it with `memhtml session rebase --id <id>` and then `memhtml session commit --id <id> --message <summary> --drop-refused`. An id whose lock is held is listed under `busy`. A log that doesn't decode is kept, and one older than the cutoff is listed under `unreadable`.
 
 `--older-than` takes a duration with a unit: `7d`, `48h`, `90m`, or `2 weeks`. A bare number is `ERR_INVALID_FLAG`. `--dry-run` reports the same counts and removes nothing. A weekly cron line keeps the directory small:
 
