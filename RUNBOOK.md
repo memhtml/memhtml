@@ -192,7 +192,7 @@ memhtml session commit --id s1 --message "three facts"
 
 A commit that answers `rebase-needed` means another writer landed first or git couldn't lock the ref. Run `memhtml session rebase --id s1` and commit again. A `refused` answer names each violation, and `--drop-refused` takes the refused ops out of the log, records them in `<id>.dropped.jsonl`, and commits the rest. A `worktree-dirty` answer means the checkout has uncommitted changes at a path the commit touches.
 
-Session state builds up. `memhtml session prune --older-than 7d --dry-run` reports what a prune would remove, and the same command without `--dry-run` removes it. It never removes a log that holds ops. It lists those under `unlanded` for you to commit.
+Session state builds up. `memhtml session prune --older-than 7d --dry-run` reports what a prune would remove, and the same command without `--dry-run` removes it. It never removes a log that holds ops. It lists one older than the cutoff under `unlanded` for you to commit.
 
 ### The head server
 
