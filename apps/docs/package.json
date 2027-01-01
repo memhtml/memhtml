@@ -20,7 +20,7 @@
     "@expressive-code/plugin-collapsible-sections": "^0.44.4",
     "@expressive-code/plugin-line-numbers": "^0.44.4",
     "@memhtml/cli": "workspace:*",
-    "@tabler/icons-astro": "^3.62.0",
+    "@tabler/icons-astro": "^3.63.0",
     "astro": "^7.5.3",
     "astro-d2": "^0.16.0",
     "astro-og-canvas": "^0.13.3",

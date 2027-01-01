@@ -152,8 +152,8 @@ importers:
         specifier: workspace:*
         version: link:../cli
       '@tabler/icons-astro':
-        specifier: ^3.62.0
-        version: 3.62.0(astro@7.5.3(@types/node@26.6.12)(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(yaml@2.9.1))
+        specifier: ^3.63.0
+        version: 3.63.0(astro@7.5.3(@types/node@26.6.12)(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(yaml@2.9.1))
       astro:
         specifier: ^7.5.3
         version: 7.5.3(@types/node@26.6.12)(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(yaml@2.9.1)
@@ -2567,13 +2567,13 @@ packages:
     resolution: {integrity: sha512-ZXfg7MT3AT9ZOq/hgzbqNc01zVPG+PFkr+kbB2OHlMcNrtvK10ZPkNgy38MqTErjNeajh4VG1sSSv5zIyjOXxg==}
     engines: {node: '>=22.18.0'}
 
-  '@tabler/icons-astro@3.62.0':
-    resolution: {integrity: sha512-zhQesmuMZZWHN66hw3g7RwRn7ButBy43vGu3enpxJbEvEgB+E86bMhKSmuSTB3k2j2dcTsN18gKhluXzOIwbRA==}
+  '@tabler/icons-astro@3.63.0':
+    resolution: {integrity: sha512-ArbLD/ZDA1vExpg/Zzil9dOO+Q9isv4v/mQzuvIvL6DNZzODQVpyRBFORZKdEAJAsdbaClpmnGuRcwmT8rHIhg==}
     peerDependencies:
       astro: '>=4.0.0'
 
-  '@tabler/icons@3.62.0':
-    resolution: {integrity: sha512-GAnd989Zdn/Vsdddi2qTyMYrAjCcdkU2+Wmct2YCU4VOJEbYO0f4jbK2GnuQLsCFCezcTV/IHe3o8WteVNgSSg==}
+  '@tabler/icons@3.63.0':
+    resolution: {integrity: sha512-r4mLjJeDReV3eTjfX2EHiaD7tP0k/5QkoOlBFAdmg+xQKWBVQ0hLvH/LVts6apcgV4cccvz0DYzt36rJa1C6WA==}
 
   '@tokenizer/inflate@0.4.1':
     resolution: {integrity: sha512-2mAv+8pkG6GIZiF1kNg1jAjh27IDxEPKwdGul3snfztFerfPGI1LjDezZp3i7BElXompqEtPmoPx6c2wgtWsOA==}
@@ -6889,12 +6889,12 @@ snapshots:
 
   '@streetsidesoftware/unindent@1.0.1': {}
 
-  '@tabler/icons-astro@3.62.0(astro@7.5.3(@types/node@26.6.12)(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(yaml@2.9.1))':
+  '@tabler/icons-astro@3.63.0(astro@7.5.3(@types/node@26.6.12)(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(yaml@2.9.1))':
     dependencies:
-      '@tabler/icons': 3.62.0
+      '@tabler/icons': 3.63.0
       astro: 7.5.3(@types/node@26.6.12)(aws4fetch@1.0.20)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(yaml@2.9.1)
 
-  '@tabler/icons@3.62.0': {}
+  '@tabler/icons@3.63.0': {}
 
   '@tokenizer/inflate@0.4.1(supports-color@10.2.2)':
     dependencies:
