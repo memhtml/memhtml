@@ -102,7 +102,7 @@ export interface WriteResult {
   readonly existingPath?: string | undefined
   /** The commit this write produced, or `null` on a dedupe (which commits nothing). */
   readonly commitSha: string | null
-  /** The article's content hash, the value `dedupeLookup` was asked about. */
+  /** The article's content hash, the value `dedupeLookup` is asked about for every type but `task`. */
   readonly contentHash: string
 }
 
@@ -353,14 +353,18 @@ export const isoSecond = (millis: number): string =>
 const yearOf = (millis: number): number => new Date(millis).getUTCFullYear()
 
 /**
- * The one memory type a batch's own dedupe map exempts, in BOTH directions.
+ * The one memory type both write doors exempt from content-hash dedup, in BOTH directions.
  *
  * A mirror of the injected `dedupeLookup`'s own predicate, since `@memhtml/index`'s
  * `activePathForHash` filters `memory_type <> 'task'` to match the `files_content_hash_active`
- * partial unique index. It is restated here because the store's intra-batch map is a SECOND dedupe
+ * partial unique index. It is restated here for two reasons. The lookup filters the ROWS it
+ * answers with and never sees the type of the input it is asked about, so only the store can keep
+ * a task from being deduped onto a memory. And the store's intra-batch map is a SECOND dedupe
  * oracle the hook never sees. Two open tasks with identical bodies are two real work items, so
- * neither is deduped onto the other. And a memory whose article happens to match a task's must not
- * be deduped onto that task, or the caller would be handed a task's path as the home of its fact.
+ * neither is deduped onto the other. A task whose article matches a memory's is a work item too,
+ * and deduping it onto the memory would write nothing. And a memory whose article happens to match
+ * a task's must not be deduped onto that task, or the caller would be handed a task's path as the
+ * home of its fact.
  *
  * Restated rather than imported, because `@memhtml/store` is SQL-free and must not depend on
  * `@memhtml/index`. A test pins the two-way carve-out, which is what keeps this constant right.
@@ -370,11 +374,12 @@ const DEDUPE_EXEMPT_TYPE = "task"
 /**
  * True when an input is subject to content-hash dedup at all.
  *
- * ONE predicate rather than a `memoryType !== "task"` test at each of the three places the batch
- * touches its hash map, meaning the two reads and the write. Three copies is three chances for the
- * carve-out to hold in one direction and not the other, which is the exact bug the injected
- * lookup's own comment warns about (`@memhtml/index`'s `activePathForHash`), and a mutation that broke
- * one copy would leave the other two covering for it.
+ * ONE predicate rather than a `memoryType !== "task"` test at each place a write door asks or
+ * records a dedupe answer: the singular write's lookup, and the batch's read of its own hash map,
+ * its lookup, and its write to that map. Four copies is four chances for the carve-out to hold in
+ * one direction and not the other, or at one door and not the other, which is the exact bug the
+ * injected lookup's own comment warns about (`@memhtml/index`'s `activePathForHash`), and a mutation
+ * that broke one copy would leave the others covering for it.
  */
 const dedupable = (input: WriteInput): boolean => input.memoryType !== DEDUPE_EXEMPT_TYPE
 
@@ -773,8 +778,11 @@ export const makeStore = (git: GitShape, hooks: StoreHooks = {}): StoreShape => 
       // The dedupe question is asked BEFORE any file is written, so a duplicate leaves the
       // tree byte-identical, with no file, no stage, no commit, and nothing for the next
       // `git status` to report. A write-then-check order would need a rollback, and a rollback
-      // of a git operation is a second failure mode.
-      const existing = yield* (hooks.dedupeLookup ?? (() => Effect.succeed(null)))(hash)
+      // of a git operation is a second failure mode. It is never asked of a task, so a task whose
+      // article matches an active memory's is written as its own file. See `DEDUPE_EXEMPT_TYPE`.
+      const existing = dedupable(input)
+        ? yield* (hooks.dedupeLookup ?? (() => Effect.succeed(null)))(hash)
+        : null
       if (existing !== null) {
         return {
           path: existing,

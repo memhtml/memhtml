@@ -226,7 +226,8 @@ export const COMMANDS: ReadonlyArray<CommandSpec> = [
   },
   {
     name: "write",
-    summary: "Write one memory. Content-hash duplicates return the existing path, uncommitted.",
+    summary:
+      "Write one memory. Content-hash duplicates return the existing path, uncommitted; a task is always written.",
     args: [],
     flags: [
       {
