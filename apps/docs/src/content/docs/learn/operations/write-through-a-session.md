@@ -336,16 +336,16 @@ The configurable half is the store's policy, `writeBar` in `memhtml.config.json`
 
 The file is read at every put, exec, and commit, so a commit judges the log by the policy in force when the commit runs.
 
-`session put` refuses the whole call for a format problem, a reserved path, the batch cap, or a write-bar reason, because no rebase can fix those. `session exec` appends none of its harvest for the same reasons, except a reserved path: that file is only listed under `rejected`, and the rest still lands. A `duplicate` or a `claim-edit` is reported under `violations` and still added, because a rebase can change the answer, and the commit refuses it. In a run-bound session those two refuse the call too.
+`session put` refuses the whole call for a format problem, a reserved path, the batch cap, or a write-bar reason, because no rebase can fix those. `session exec` appends none of its harvest for the same reasons, except a reserved path: that file is only listed under `rejected`, and the rest still lands. A `duplicate` or a `claim-edit` is reported under `violations` and still added, because a rebase can change the answer, and the commit refuses it. In a run-bound session those two block the put or the harvest too.
 
 ## Bind a whole run with MEMHTML_SESSION
 
 An agent runtime runs many short CLI processes in one run. When it exports `MEMHTML_SESSION` to all of them, the whole run writes through one session:
 
-- Every `session` command takes the variable as its default `--id`.
+- Every `session` command that takes `--id` defaults it to the variable.
 - The first `session put` or `session exec` starts the session on `refs/heads/main`, so the run needs no `session start` (on a store whose branch isn't `main`, run `session start --ref <branch>` first). Two subagents starting at once share the one session, but when two puts reach it at the same instant one can fail with `ERR_STORAGE` and append nothing.
 - `memhtml write`, `apply`, `correct`, and `task add` refuse with `ERR_SESSION_BOUND` at exit 2. The refusal's `suggestions` carry a `session put` line with placeholders to fill in. `link`, `archive`, `task status`, `reinforce`, and every read stay open.
-- `duplicate` and `claim-edit` refuse a put or an exec at once, so the agent sees the problem inside the turn.
+- `duplicate` and `claim-edit` block a put or an exec's harvest at once, so the agent sees the problem inside the turn.
 
 ```bash
 export MEMHTML_SESSION=run-42
