@@ -119,7 +119,7 @@ One ranking source in the retrieval registry. It returns exactly `(path, rank)` 
 
 ### Run session
 
-The session an agent runtime binds to a whole run by exporting `MEMHTML_SESSION` to every subprocess. Every `session` command defaults to it, the first write starts it, and the store's default policy closes the v1 record doors in that process. The runtime commits it once when the run ends. See [Write through a session](/learn/operations/write-through-a-session/#bind-a-whole-run-with-memhtml_session).
+The session an agent runtime binds to a whole run by exporting `MEMHTML_SESSION` to every subprocess. Every `session` command that takes `--id` defaults to it, the first write starts it, and the store's default policy closes the v1 record doors in that process. The runtime commits it once when the run ends. See [Write through a session](/learn/operations/write-through-a-session/#bind-a-whole-run-with-memhtml_session).
 
 ### Salience arm
 
