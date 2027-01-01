@@ -34,6 +34,12 @@ const runErr = async <A, E>(effect: Effect.Effect<A, E>): Promise<E> => {
   return result.failure
 }
 
+/**
+ * The year an archive made now partitions under. The store takes it from the clock, so a test that
+ * names an archive path reads the wall clock too: a year written into the test goes stale in January.
+ */
+const archiveYear = (): number => new Date().getUTCFullYear()
+
 const repos: Array<FixtureRepo> = []
 
 const fixture = async (options?: Parameters<typeof makeFixtureRepo>[0]): Promise<FixtureRepo> => {
@@ -530,7 +536,7 @@ describe("correctMemory", () => {
     // actually is once this commit lands, so the href is not dangling in the commit that made it.
     const fresh = await run(repo.store.readMemory(corrected.path))
     expect(fresh.doc.links).toEqual([{ rel: "supersedes", href: `/${corrected.archivedPath}` }])
-    expect(corrected.archivedPath).toBe(archivePathFor(original.path, 2026))
+    expect(corrected.archivedPath).toBe(archivePathFor(original.path, archiveYear()))
     expect(originalPathFor(corrected.archivedPath)).toBe(original.path)
 
     // The old file is archived, stamped, and points back at its replacement.
@@ -563,7 +569,7 @@ describe("correctMemory", () => {
 
   it("supersedes toward the generation slot its archive takes when the year's slot is held", async () => {
     const repo = await fixture()
-    const year = new Date().getUTCFullYear()
+    const year = archiveYear()
     const path = "areas/inbox/a-fact.html"
     const first = await run(
       repo.store.writeMemory(writeInput({ path, claim: "The acme widget ships on Mondays." }))
@@ -635,7 +641,7 @@ describe("correctMemory", () => {
 
     // The untouched head lines keep their hand-authored alignment byte for byte.
     const archived = await readFile(
-      join(repo.root, archivePathFor("areas/oncall/hand.html", 2026)),
+      join(repo.root, archivePathFor("areas/oncall/hand.html", archiveYear())),
       "utf8"
     )
     expect(archived).toContain('<meta name="memhtml-confidence"   content="0.90">')
@@ -749,7 +755,7 @@ describe("correctMemory", () => {
     )
 
     expect(corrected.path).toBe(original.path)
-    expect(corrected.archivedPath).toBe(archivePathFor(original.path, 2026))
+    expect(corrected.archivedPath).toBe(archivePathFor(original.path, archiveYear()))
     expect(await commitCount(repo)).toBe(before + 1)
 
     // The archived file holds the fact that was there, and the shared path now holds the new one.
@@ -908,7 +914,7 @@ describe("archiveMemory", () => {
 
     const result = await run(repo.store.archiveMemory(written.path, "superseded by policy"))
 
-    expect(result.archivePath).toBe(archivePathFor(written.path, 2026))
+    expect(result.archivePath).toBe(archivePathFor(written.path, archiveYear()))
     expect(await commitCount(repo)).toBe(before + 1)
     expect(await lastSubject(repo)).toContain("memhtml(archive):")
     expect(await lastSubject(repo)).toContain("superseded by policy")
@@ -929,11 +935,11 @@ describe("archiveMemory", () => {
 
   it("archives into a year partition that does not exist yet", async () => {
     // `git mv` refuses a destination whose parent is absent, and the year partition is new every
-    // January. Asserted by archiving into an empty repo, where `archive/2026/` does not exist.
+    // January. Asserted by archiving into an empty repo, where the year's partition does not exist.
     const repo = await fixture()
     const written = await run(repo.store.writeMemory(writeInput()))
     const result = await run(repo.store.archiveMemory(written.path, "eviction"))
-    expect(result.archivePath.startsWith("archive/2026/")).toBe(true)
+    expect(result.archivePath.startsWith(`archive/${String(archiveYear())}/`)).toBe(true)
   })
 
   it("fails with PathNotFound for a path with no file", async () => {
@@ -947,7 +953,7 @@ describe("archiveMemory", () => {
     // A record archived once, written again at its path, and archived again. `git mv` onto the held
     // slot would fail with `destination exists`; the archive takes `archive/<YYYY>.2/` instead.
     const repo = await fixture()
-    const year = new Date().getUTCFullYear()
+    const year = archiveYear()
     const path = "resources/people/p.html"
     const first = await run(
       repo.store.writeMemory(
@@ -991,7 +997,7 @@ describe("supersedeMemories", () => {
 
   it("archives a loser whose year slot is held into the next generation, and links the winner there", async () => {
     const repo = await fixture()
-    const year = new Date().getUTCFullYear()
+    const year = archiveYear()
     const path = "areas/inbox/widget-ceiling.html"
     const first = await run(
       repo.store.writeMemory(writeInput({ path, claim: "The acme widget pool ceiling is 32." }))
@@ -1042,11 +1048,11 @@ describe("supersedeMemories", () => {
     expect(result.commitSha).not.toBeNull()
     expect(await lastSubject(repo)).toContain("memhtml(consolidate):")
     expect(result.archived).toEqual([
-      { loserPath: loser.path, archivePath: archivePathFor(loser.path, 2026) }
+      { loserPath: loser.path, archivePath: archivePathFor(loser.path, archiveYear()) }
     ])
 
     // The loser is archived, stamped, and points at the WINNER's live path.
-    const archived = await run(repo.store.readMemory(archivePathFor(loser.path, 2026)))
+    const archived = await run(repo.store.readMemory(archivePathFor(loser.path, archiveYear())))
     expect(archived.doc.metas.status).toBe("archived")
     expect(archived.doc.metas.supersededBy).toBe(`/${winner.path}`)
     expect(await runErr(repo.store.readMemory(loser.path))).toBeInstanceOf(PathNotFound)
@@ -1055,7 +1061,7 @@ describe("supersedeMemories", () => {
     // lands — so no commit ever contains the dangling pre-archive href.
     const fresh = await run(repo.store.readMemory(winner.path))
     expect(fresh.doc.links).toEqual([
-      { rel: "supersedes", href: `/${archivePathFor(loser.path, 2026)}` }
+      { rel: "supersedes", href: `/${archivePathFor(loser.path, archiveYear())}` }
     ])
     expect(await run(repo.store.dirtyPaths())).toEqual([])
   })
@@ -1097,7 +1103,7 @@ describe("supersedeMemories", () => {
 
     // The loser's window closes exactly where the winner's opens: one moment, both ends stamped,
     // so an as-of query never finds both valid and never finds neither.
-    const archived = await run(repo.store.readMemory(archivePathFor(loser.path, 2026)))
+    const archived = await run(repo.store.readMemory(archivePathFor(loser.path, archiveYear())))
     expect(archived.doc.metas.validUntil).toBe("2025-02-01T00:00:00Z")
     const fresh = await run(repo.store.readMemory(winner.path))
     expect(fresh.doc.metas.validFrom).toBe("2025-02-01T00:00:00Z")
@@ -1115,7 +1121,7 @@ describe("supersedeMemories", () => {
 
     await run(repo.store.supersedeMemories([{ winnerPath: winner.path, loserPath: loser.path }]))
 
-    const archived = await run(repo.store.readMemory(archivePathFor(loser.path, 2026)))
+    const archived = await run(repo.store.readMemory(archivePathFor(loser.path, archiveYear())))
     const fresh = await run(repo.store.readMemory(winner.path))
     // The bottom rung: no explicit valid-from, no <time datetime>, so both ends carry the
     // supersede's own instant — the archive stamp already records the same moment.
@@ -1148,7 +1154,7 @@ describe("supersedeMemories", () => {
 
     await run(repo.store.supersedeMemories([{ winnerPath: winner.path, loserPath: loser.path }]))
 
-    const archived = await run(repo.store.readMemory(archivePathFor(loser.path, 2026)))
+    const archived = await run(repo.store.readMemory(archivePathFor(loser.path, archiveYear())))
     expect(archived.doc.metas.validUntil).toBe("2024-06-01T00:00:00Z")
     // The winner's explicit valid-from is the top rung of the coalesce and is never rewritten.
     const fresh = await run(repo.store.readMemory(winner.path))
@@ -1180,7 +1186,7 @@ describe("supersedeMemories", () => {
 
     await run(repo.store.supersedeMemories([{ winnerPath: winner.path, loserPath: loser.path }]))
 
-    const archived = await run(repo.store.readMemory(archivePathFor(loser.path, 2026)))
+    const archived = await run(repo.store.readMemory(archivePathFor(loser.path, archiveYear())))
     expect(archived.doc.metas.validUntil).toBe("2025-02-01T00:00:00Z")
   })
 })
@@ -1705,9 +1711,9 @@ describe("a failed commit is compensated, for every singular operation", () => {
      */
     expect(await readFile(join(repo.root, original.path), "utf8")).toBe(before)
     expect((await run(repo.store.readMemory(original.path))).doc.metas.status).toBe("active")
-    expect(await runErr(repo.store.readMemory(archivePathFor(original.path, 2026)))).toBeInstanceOf(
-      PathNotFound
-    )
+    expect(
+      await runErr(repo.store.readMemory(archivePathFor(original.path, archiveYear())))
+    ).toBeInstanceOf(PathNotFound)
     expect(await candidatePathsOnDisk(repo)).toEqual([original.path])
     expect(await run(repo.store.requireCleanTree())).toBeUndefined()
     expect(await commitCount(repo)).toBe(commitsBefore)
@@ -1725,9 +1731,9 @@ describe("a failed commit is compensated, for every singular operation", () => {
     // A half-moved archive is a memory that is neither active nor archived: `git mv` staged the
     // rename, so the file is gone from its own path and the index disagrees with HEAD.
     expect(await readFile(join(repo.root, written.path), "utf8")).toBe(before)
-    expect(await runErr(repo.store.readMemory(archivePathFor(written.path, 2026)))).toBeInstanceOf(
-      PathNotFound
-    )
+    expect(
+      await runErr(repo.store.readMemory(archivePathFor(written.path, archiveYear())))
+    ).toBeInstanceOf(PathNotFound)
     expect(await run(repo.store.requireCleanTree())).toBeUndefined()
     expect(await commitCount(repo)).toBe(commitsBefore)
   })
@@ -1766,9 +1772,9 @@ describe("a failed commit is compensated, for every singular operation", () => {
 
     expect(await readFile(join(repo.root, loser.path), "utf8")).toBe(loserBefore)
     expect(await readFile(join(repo.root, winner.path), "utf8")).toBe(winnerBefore)
-    expect(await runErr(repo.store.readMemory(archivePathFor(loser.path, 2026)))).toBeInstanceOf(
-      PathNotFound
-    )
+    expect(
+      await runErr(repo.store.readMemory(archivePathFor(loser.path, archiveYear())))
+    ).toBeInstanceOf(PathNotFound)
     expect(await run(repo.store.requireCleanTree())).toBeUndefined()
   })
 
@@ -1805,9 +1811,9 @@ describe("a failed commit is compensated, for every singular operation", () => {
     expect(Exit.hasInterrupts(await run(Fiber.await(fiber)))).toBe(true)
 
     expect(await readFile(join(repo.root, written.path), "utf8")).toBe(before)
-    expect(await runErr(repo.store.readMemory(archivePathFor(written.path, 2026)))).toBeInstanceOf(
-      PathNotFound
-    )
+    expect(
+      await runErr(repo.store.readMemory(archivePathFor(written.path, archiveYear())))
+    ).toBeInstanceOf(PathNotFound)
     expect(await run(repo.store.requireCleanTree())).toBeUndefined()
     expect(await commitCount(repo)).toBe(commitsBefore)
   })
