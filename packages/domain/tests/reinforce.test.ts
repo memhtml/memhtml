@@ -1,4 +1,4 @@
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import { REINFORCE_COOLDOWN_S } from "../src/ranking.js"
@@ -27,8 +27,8 @@ describe("shouldBumpAccess", () => {
     expect(shouldBumpAccess(at(REINFORCE_COOLDOWN_S + 0.001), NOW)).toBe(true)
   })
 
-  it("refuses anything inside the window and allows anything outside it", () => {
-    fc.assert(
+  it("refuses anything inside the window and allows anything outside it", async () => {
+    await fc.assert(
       fc.property(fc.double({ min: 0, max: 100_000, noNaN: true }), (secondsAgo) => {
         expect(shouldBumpAccess(at(secondsAgo), NOW)).toBe(secondsAgo >= REINFORCE_COOLDOWN_S)
       }),
@@ -36,8 +36,8 @@ describe("shouldBumpAccess", () => {
     )
   })
 
-  it("is monotone in elapsed time: once bumpable, always bumpable", () => {
-    fc.assert(
+  it("is monotone in elapsed time: once bumpable, always bumpable", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0, max: 10_000, noNaN: true }),
         fc.double({ min: 0, max: 10_000, noNaN: true }),
@@ -54,8 +54,8 @@ describe("shouldBumpAccess", () => {
     expect(shouldBumpAccess(at(-60), NOW)).toBe(false)
   })
 
-  it("honors a caller-supplied window", () => {
-    fc.assert(
+  it("honors a caller-supplied window", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 86_400 }),
         fc.double({ min: 0, max: 100_000, noNaN: true }),
@@ -78,8 +78,8 @@ describe("signalValue", () => {
 })
 
 describe("partitionByCooldown", () => {
-  it("partitions every path into exactly one list, order preserved", () => {
-    fc.assert(
+  it("partitions every path into exactly one list, order preserved", async () => {
+    await fc.assert(
       fc.property(
         fc.array(
           fc.tuple(

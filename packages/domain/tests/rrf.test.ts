@@ -1,4 +1,4 @@
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import { RRF_K } from "../src/ranking.js"
@@ -13,8 +13,8 @@ const armResult = fc
   .map((paths): ReadonlyArray<ArmHit> => paths.map((path, index) => ({ path, rank: index + 1 })))
 
 describe("rrfScore", () => {
-  it("is strictly decreasing in rank", () => {
-    fc.assert(
+  it("is strictly decreasing in rank", async () => {
+    await fc.assert(
       fc.property(rank, weight, (r, w) => {
         expect(rrfScore(r, w)).toBeGreaterThan(rrfScore(r + 1, w))
       }),
@@ -22,8 +22,8 @@ describe("rrfScore", () => {
     )
   })
 
-  it("scales linearly in weight and is exactly 0 at weight 0", () => {
-    fc.assert(
+  it("scales linearly in weight and is exactly 0 at weight 0", async () => {
+    await fc.assert(
       fc.property(rank, weight, (r, w) => {
         expect(rrfScore(r, w)).toBeCloseTo(w * rrfScore(r, 1), 12)
         expect(rrfScore(r, 0)).toBe(0)
@@ -64,8 +64,8 @@ describe("fuseArms", () => {
     expect(fused.get("c")).toBeCloseTo(rrfScore(2, 1), 12)
   })
 
-  it("is order-insensitive across arms, since addition commutes", () => {
-    fc.assert(
+  it("is order-insensitive across arms, since addition commutes", async () => {
+    await fc.assert(
       fc.property(
         armResult,
         armResult,
@@ -86,8 +86,8 @@ describe("fuseArms", () => {
     )
   })
 
-  it("leaves a weight-0 arm inert: it contributes no score and introduces no path", () => {
-    fc.assert(
+  it("leaves a weight-0 arm inert: it contributes no score and introduces no path", async () => {
+    await fc.assert(
       fc.property(armResult, armResult, weight, (kept, dark, w) => {
         const withDark = fuseArms([kept, dark], [w, 0])
         const alone = fuseArms([kept], [w])
@@ -106,8 +106,8 @@ describe("fuseArms", () => {
     expect(fused.has("b")).toBe(false)
   })
 
-  it("introduces no path no arm ranked", () => {
-    fc.assert(
+  it("introduces no path no arm ranked", async () => {
+    await fc.assert(
       fc.property(armResult, armResult, weight, weight, (a, b, wa, wb) => {
         const seen = new Set([...a, ...b].map((hit) => hit.path))
         for (const path of fuseArms([a, b], [wa, wb]).keys()) {
@@ -118,8 +118,8 @@ describe("fuseArms", () => {
     )
   })
 
-  it("scores a path in every arm above the same path in one arm alone", () => {
-    fc.assert(
+  it("scores a path in every arm above the same path in one arm alone", async () => {
+    await fc.assert(
       fc.property(rank, rank, weight, weight, (r1, r2, w1, w2) => {
         const both = fuseArms([[{ path: "x", rank: r1 }], [{ path: "x", rank: r2 }]], [w1, w2])
         const one = fuseArms([[{ path: "x", rank: r1 }]], [w1])
@@ -142,8 +142,8 @@ describe("rankFused", () => {
     expect(ranked.map((hit) => hit.path)).toEqual(["c", "a", "b"])
   })
 
-  it("is a permutation of its input", () => {
-    fc.assert(
+  it("is a permutation of its input", async () => {
+    await fc.assert(
       fc.property(armResult, armResult, weight, weight, (a, b, wa, wb) => {
         const fused = fuseArms([a, b], [wa, wb])
         const ranked = rankFused(fused)
@@ -154,8 +154,8 @@ describe("rankFused", () => {
     )
   })
 
-  it("emits a nonincreasing score sequence", () => {
-    fc.assert(
+  it("emits a nonincreasing score sequence", async () => {
+    await fc.assert(
       fc.property(armResult, armResult, weight, weight, (a, b, wa, wb) => {
         const ranked = rankFused(fuseArms([a, b], [wa, wb]))
         for (let index = 1; index < ranked.length; index += 1) {
@@ -171,8 +171,8 @@ describe("rankFused", () => {
 })
 
 describe("fuseLateral", () => {
-  it("leaves the scores untouched when dark or when the walk is empty", () => {
-    fc.assert(
+  it("leaves the scores untouched when dark or when the walk is empty", async () => {
+    await fc.assert(
       fc.property(
         armResult,
         weight,
@@ -201,8 +201,8 @@ describe("fuseLateral", () => {
     expect(fused.get("a")).toBe(0.1)
   })
 
-  it("rewards an earlier walk position more, reading the order as 1-based ranks", () => {
-    fc.assert(
+  it("rewards an earlier walk position more, reading the order as 1-based ranks", async () => {
+    await fc.assert(
       fc.property(
         fc.uniqueArray(fc.stringMatching(/^[a-z]{1,6}$/), { minLength: 2, maxLength: 8 }),
         weight,
@@ -220,8 +220,8 @@ describe("fuseLateral", () => {
     )
   })
 
-  it("never lowers an existing score", () => {
-    fc.assert(
+  it("never lowers an existing score", async () => {
+    await fc.assert(
       fc.property(
         armResult,
         weight,

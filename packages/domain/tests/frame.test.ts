@@ -186,7 +186,7 @@ describe("frameValueOf — the slot's value, paired with the key", () => {
     )
   })
 
-  it("is null exactly when frameKeyOf is null, over the reference cases and random prose", () => {
+  it("is null exactly when frameKeyOf is null, over the reference cases and random prose", async () => {
     /**
      * The two accessors read one regex match through the same two guards, so a gist with a key has
      * a value and one without has neither. (Verified by mutation: `MAX_VALUE_TOKENS + 1` in
@@ -207,7 +207,7 @@ describe("frameValueOf — the slot's value, paired with the key", () => {
       expect(frameValueOf(gist) === null, gist).toBe(frameKeyOf(gist) === null)
       expect(frameOf(gist)?.key ?? null, gist).toBe(frameKeyOf(gist))
     }
-    fc.assert(
+    await fc.assert(
       fc.property(fc.string({ maxLength: 120 }), (gist) => {
         const frame = frameOf(gist)
         expect(frame?.key ?? null).toBe(frameKeyOf(gist))

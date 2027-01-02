@@ -5,7 +5,7 @@ import { join } from "node:path"
 import { Git } from "@memhtml/cli"
 import { blockTagInArticle, renderTemplate } from "@memhtml/html"
 import { Effect } from "effect"
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { afterEach, describe, expect, it } from "vitest"
 
 import { decodeApply, decodeSessionPut } from "../src/apply.js"
@@ -1131,7 +1131,7 @@ const prosePiece = fc.constantFrom(
 )
 
 describe("the prose door and the rendered file", () => {
-  it("refuses a body exactly when the file it renders holds a block tag as text", () => {
+  it("refuses a body exactly when the file it renders holds a block tag as text", async () => {
     /**
      * The door derives the claim and tail, judges what the template will render from them, and
      * names a line of the body; `blockTagInArticle` reads the file the template does render. For
@@ -1139,7 +1139,7 @@ describe("the prose door and the rendered file", () => {
      * opening. Only the opening, up to its first space: a tag can run from the claim into the
      * next line, which the `<p>` joins with a space.
      */
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(prosePiece, { maxLength: 40 }).map((pieces) => pieces.join("")),
         (body) => {

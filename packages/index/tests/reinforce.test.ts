@@ -1,6 +1,6 @@
 import { DEFAULT_EWMA_ALPHA, REINFORCE_COOLDOWN_S, shouldBumpAccess } from "@memhtml/domain"
 import { Effect } from "effect"
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import type { DatabaseShape, SqlValue } from "../src/database.js"
@@ -184,7 +184,7 @@ describe("reinforce", () => {
 describe("the SQL guard agrees with domain.shouldBumpAccess", () => {
   it("agrees at every offset, boundary included", async () => {
     const offsets = await Effect.runPromise(
-      Effect.sync(() =>
+      Effect.promise(() =>
         fc.sample(
           fc.oneof(
             fc.constantFrom(
@@ -198,7 +198,7 @@ describe("the SQL guard agrees with domain.shouldBumpAccess", () => {
             ),
             fc.integer({ min: 0, max: REINFORCE_COOLDOWN_S * 3 })
           ),
-          200
+          { numRuns: 200 }
         )
       )
     )

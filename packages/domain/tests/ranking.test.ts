@@ -1,5 +1,5 @@
 import { Option } from "effect"
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -23,8 +23,8 @@ describe("rrf constants", () => {
 })
 
 describe("rrfContribution", () => {
-  it("is strictly decreasing in rank", () => {
-    fc.assert(
+  it("is strictly decreasing in rank", async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 5000 }), (rank) => {
         expect(contribution(rank, 1)).toBeGreaterThan(contribution(rank + 1, 1))
       }),
@@ -43,8 +43,8 @@ describe("rrfContribution", () => {
     expect(Option.isNone(rrfContribution(Number.POSITIVE_INFINITY, 1))).toBe(true)
   })
 
-  it("scales linearly in weight", () => {
-    fc.assert(
+  it("scales linearly in weight", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 500 }),
         fc.double({ min: 0.01, max: 4, noNaN: true }),

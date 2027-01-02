@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import type { MemoryRecord } from "@memhtml/contracts"
 import { RRF_K } from "@memhtml/domain"
 import { renderTemplate } from "@memhtml/html"
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -432,7 +432,7 @@ describe("searchHead without vectors", () => {
     // them on every call.
     const view = versionFromRecords([...(await goldenView()).records()], "golden")
     const empty = new Map<string, Float32Array>()
-    fc.assert(
+    await fc.assert(
       fc.property(fc.string({ maxLength: 40 }), fc.integer({ min: 0, max: 30 }), (query, limit) => {
         expect(
           JSON.stringify(searchHead(view, { query, limit, vectors: empty, queryVector: axis(1) }))

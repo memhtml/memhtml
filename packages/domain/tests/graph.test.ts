@@ -1,4 +1,4 @@
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -35,8 +35,8 @@ describe("pagerank", () => {
     expect(pagerank([], [{ src: "a", dst: "b", strength: 1 }]).size).toBe(0)
   })
 
-  it("scores every node and nothing else", () => {
-    fc.assert(
+  it("scores every node and nothing else", async () => {
+    await fc.assert(
       fc.property(graph, ({ nodes, edges }) => {
         const scores = pagerank(nodes, edges)
         expect(scores.size).toBe(new Set(nodes).size)
@@ -48,8 +48,8 @@ describe("pagerank", () => {
     )
   })
 
-  it("keeps the score mass at 1, so a dangling node leaks nothing", () => {
-    fc.assert(
+  it("keeps the score mass at 1, so a dangling node leaks nothing", async () => {
+    await fc.assert(
       fc.property(graph, ({ nodes, edges }) => {
         const total = [...pagerank(nodes, edges).values()].reduce((sum, score) => sum + score, 0)
         expect(total).toBeCloseTo(1, 6)
@@ -58,8 +58,8 @@ describe("pagerank", () => {
     )
   })
 
-  it("scores every node strictly positive, since teleport reaches all of them", () => {
-    fc.assert(
+  it("scores every node strictly positive, since teleport reaches all of them", async () => {
+    await fc.assert(
       fc.property(graph, ({ nodes, edges }) => {
         for (const score of pagerank(nodes, edges).values()) {
           expect(score).toBeGreaterThan(0)
@@ -69,8 +69,8 @@ describe("pagerank", () => {
     )
   })
 
-  it("is deterministic: the same graph in any input order gives the same scores", () => {
-    fc.assert(
+  it("is deterministic: the same graph in any input order gives the same scores", async () => {
+    await fc.assert(
       fc.property(graph, ({ nodes, edges }) => {
         const first = pagerank(nodes, edges)
         const second = pagerank(shuffled(nodes), shuffled(edges))
@@ -83,8 +83,8 @@ describe("pagerank", () => {
     )
   })
 
-  it("is deterministic across repeated calls", () => {
-    fc.assert(
+  it("is deterministic across repeated calls", async () => {
+    await fc.assert(
       fc.property(graph, ({ nodes, edges }) => {
         expect([...pagerank(nodes, edges)]).toEqual([...pagerank(nodes, edges)])
       }),
@@ -92,8 +92,8 @@ describe("pagerank", () => {
     )
   })
 
-  it("distributes uniformly over an edgeless graph", () => {
-    fc.assert(
+  it("distributes uniformly over an edgeless graph", async () => {
+    await fc.assert(
       fc.property(fc.uniqueArray(node, { minLength: 1, maxLength: 8 }), (nodes) => {
         for (const score of pagerank(nodes, []).values()) {
           expect(score).toBeCloseTo(1 / nodes.length, 9)
@@ -170,8 +170,8 @@ describe("labelPropagation", () => {
     expect(MIN_COMMUNITY_SIZE).toBe(3)
   })
 
-  it("labels every node, and nothing else", () => {
-    fc.assert(
+  it("labels every node, and nothing else", async () => {
+    await fc.assert(
       fc.property(graph, ({ nodes, edges }) => {
         const communities = labelPropagation(nodes, edges)
         expect(communities.size).toBe(new Set(nodes).size)
@@ -183,8 +183,8 @@ describe("labelPropagation", () => {
     )
   })
 
-  it("is deterministic: the same graph in any input order gives the same partition", () => {
-    fc.assert(
+  it("is deterministic: the same graph in any input order gives the same partition", async () => {
+    await fc.assert(
       fc.property(graph, ({ nodes, edges }) => {
         expect([...labelPropagation(shuffled(nodes), shuffled(edges))]).toEqual([
           ...labelPropagation(nodes, edges)
@@ -194,8 +194,8 @@ describe("labelPropagation", () => {
     )
   })
 
-  it("is deterministic across repeated calls", () => {
-    fc.assert(
+  it("is deterministic across repeated calls", async () => {
+    await fc.assert(
       fc.property(graph, ({ nodes, edges }) => {
         expect([...labelPropagation(nodes, edges)]).toEqual([...labelPropagation(nodes, edges)])
       }),
@@ -203,8 +203,8 @@ describe("labelPropagation", () => {
     )
   })
 
-  it("gives every member of a community the same label, and that label is a member", () => {
-    fc.assert(
+  it("gives every member of a community the same label, and that label is a member", async () => {
+    await fc.assert(
       fc.property(graph, ({ nodes, edges }) => {
         const communities = labelPropagation(nodes, edges)
         const members = new Map<string, Array<string>>()
@@ -246,8 +246,8 @@ describe("labelPropagation", () => {
     ])
   })
 
-  it("is invariant to edge insertion order, which an unsorted tie-break is not", () => {
-    fc.assert(
+  it("is invariant to edge insertion order, which an unsorted tie-break is not", async () => {
+    await fc.assert(
       fc.property(graph, ({ nodes, edges }) => {
         const rotations = edges.map((_, offset) => [
           ...edges.slice(offset),
@@ -291,8 +291,8 @@ describe("labelPropagation", () => {
 })
 
 describe("bridgeCounts", () => {
-  it("counts nothing when no node is in a community", () => {
-    fc.assert(
+  it("counts nothing when no node is in a community", async () => {
+    await fc.assert(
       fc.property(graph, ({ nodes, edges }) => {
         const none = new Map<string, string | undefined>(nodes.map((name) => [name, undefined]))
         for (const count of bridgeCounts(nodes, edges, none).values()) {
@@ -322,8 +322,8 @@ describe("bridgeCounts", () => {
     expect(counts.get("b2")).toBe(0)
   })
 
-  it("never counts more bridges for a node than its total degree", () => {
-    fc.assert(
+  it("never counts more bridges for a node than its total degree", async () => {
+    await fc.assert(
       fc.property(graph, ({ nodes, edges }) => {
         const communities = labelPropagation(nodes, edges)
         const counts = bridgeCounts(nodes, edges, communities)
@@ -341,8 +341,8 @@ describe("bridgeCounts", () => {
     )
   })
 
-  it("is deterministic over any input order", () => {
-    fc.assert(
+  it("is deterministic over any input order", async () => {
+    await fc.assert(
       fc.property(graph, ({ nodes, edges }) => {
         const communities = labelPropagation(nodes, edges)
         expect([...bridgeCounts(shuffled(nodes), shuffled(edges), communities)].sort()).toEqual(

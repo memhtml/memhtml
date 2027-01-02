@@ -1,5 +1,5 @@
 import { Schema } from "effect"
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -113,8 +113,8 @@ describe("para buckets", () => {
 })
 
 describe("entity references", () => {
-  it("round-trips any type and name through the separator", () => {
-    fc.assert(
+  it("round-trips any type and name through the separator", async () => {
+    await fc.assert(
       fc.property(
         fc.stringMatching(/^[a-z]{1,12}$/),
         fc.string({ minLength: 1, maxLength: 30 }),
@@ -153,8 +153,8 @@ describe("entity references", () => {
     expect(normalizeEntityName("cafe\u0301")).toBe(normalizeEntityName("caf\u00e9"))
   })
 
-  it("is idempotent, so re-normalizing a stored name cannot change it", () => {
-    fc.assert(
+  it("is idempotent, so re-normalizing a stored name cannot change it", async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 40 }), (raw) => {
         const once = normalizeEntityName(raw)
         expect(normalizeEntityName(once)).toBe(once)
@@ -185,8 +185,8 @@ describe("entity references", () => {
     expect(normalizeEntityRef("URL:https://Example.com/A")).toBe("url:https://example.com/a")
   })
 
-  it("agrees with parseEntity about where the split is", () => {
-    fc.assert(
+  it("agrees with parseEntity about where the split is", async () => {
+    await fc.assert(
       fc.property(
         fc.stringMatching(/^[A-Za-z]{1,12}$/),
         fc.stringMatching(/^[A-Za-z0-9-]{1,20}$/),
@@ -218,14 +218,14 @@ describe("entity references", () => {
     expect(isWellFormedEntity("")).toBe(false)
   })
 
-  it("a label value must already be in the normalized spelling", () => {
+  it("a label value must already be in the normalized spelling", async () => {
     expect(isWellFormedEntity("person:laura")).toBe(true)
     expect(isWellFormedEntity("Service:MemHTML")).toBe(false)
     expect(isWellFormedEntity("person: laura")).toBe(false)
     expect(isWellFormedEntity(" person:laura")).toBe(false)
     expect(isWellFormedEntity("person:sasha  kelly")).toBe(false)
     // Every normalized type:name reference passes, so the rule is exactly "parses and is normal".
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.stringMatching(/^[A-Za-z]{1,12}$/),
         fc.stringMatching(/^[A-Za-z0-9-]{1,20}$/),

@@ -1,4 +1,4 @@
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -47,8 +47,8 @@ describe("fixed-point grid", () => {
     expect(DEFAULT_EWMA_ALPHA).toBe(0.3)
   })
 
-  it("round-trips a grid-aligned float exactly", () => {
-    fc.assert(
+  it("round-trips a grid-aligned float exactly", async () => {
+    await fc.assert(
       fc.property(signedFp, (valueFp) => {
         expect(toFp(fromFp(valueFp))).toBe(valueFp)
       }),
@@ -58,8 +58,8 @@ describe("fixed-point grid", () => {
 })
 
 describe("ewmaStepFp", () => {
-  it("stays inside the domain", () => {
-    fc.assert(
+  it("stays inside the domain", async () => {
+    await fc.assert(
       fc.property(alphaFp, signedFp, signedFp, (alpha, prev, signal) => {
         const next = ewmaStepFp(alpha, prev, signal)
         expect(next).toBeGreaterThanOrEqual(NEG_ONE_FP)
@@ -69,8 +69,8 @@ describe("ewmaStepFp", () => {
     )
   })
 
-  it("moves toward the signal and never past it", () => {
-    fc.assert(
+  it("moves toward the signal and never past it", async () => {
+    await fc.assert(
       fc.property(alphaFp, signedFp, signedFp, (alpha, prev, signal) => {
         const next = ewmaStepFp(alpha, prev, signal)
         expect(next).toBeGreaterThanOrEqual(Math.min(prev, signal))
@@ -80,8 +80,8 @@ describe("ewmaStepFp", () => {
     )
   })
 
-  it("is a fixed point at alpha 0 and snaps to the signal at alpha SCALE", () => {
-    fc.assert(
+  it("is a fixed point at alpha 0 and snaps to the signal at alpha SCALE", async () => {
+    await fc.assert(
       fc.property(signedFp, signedFp, (prev, signal) => {
         expect(ewmaStepFp(0, prev, signal)).toBe(prev)
         expect(ewmaStepFp(SCALE, prev, signal)).toBe(signal)
@@ -90,8 +90,8 @@ describe("ewmaStepFp", () => {
     )
   })
 
-  it("never raises a score on a negative hit", () => {
-    fc.assert(
+  it("never raises a score on a negative hit", async () => {
+    await fc.assert(
       fc.property(alphaFp, signedFp, (alpha, prev) => {
         expect(ewmaStepFp(alpha, prev, NEG_ONE_FP)).toBeLessThanOrEqual(prev)
       }),
@@ -101,8 +101,8 @@ describe("ewmaStepFp", () => {
 })
 
 describe("applyOutcomesFp", () => {
-  it("folds an N-signal batch exactly as N single steps do", () => {
-    fc.assert(
+  it("folds an N-signal batch exactly as N single steps do", async () => {
+    await fc.assert(
       fc.property(
         alphaFp,
         signedFp,
@@ -117,8 +117,8 @@ describe("applyOutcomesFp", () => {
     )
   })
 
-  it("treats an empty batch and a non-positive hit count as no-ops", () => {
-    fc.assert(
+  it("treats an empty batch and a non-positive hit count as no-ops", async () => {
+    await fc.assert(
       fc.property(alphaFp, signedFp, fc.integer({ min: -5, max: 0 }), (alpha, prev, hits) => {
         expect(applyOutcomesFp(alpha, prev, [])).toBe(prev)
         expect(applyNegativeHitsFp(alpha, prev, hits)).toBe(prev)
@@ -127,8 +127,8 @@ describe("applyOutcomesFp", () => {
     )
   })
 
-  it("agrees with the explicit all-negative batch", () => {
-    fc.assert(
+  it("agrees with the explicit all-negative batch", async () => {
+    await fc.assert(
       fc.property(alphaFp, signedFp, fc.integer({ min: 1, max: 20 }), (alpha, prev, hits) => {
         expect(applyNegativeHitsFp(alpha, prev, hits)).toBe(
           applyOutcomesFp(
@@ -144,8 +144,8 @@ describe("applyOutcomesFp", () => {
 })
 
 describe("decayConfidenceFp", () => {
-  it("stays inside [0, SCALE]", () => {
-    fc.assert(
+  it("stays inside [0, SCALE]", async () => {
+    await fc.assert(
       fc.property(alphaFp, confFp, floorFp, (alpha, conf, floor) => {
         const next = decayConfidenceFp(alpha, conf, floor)
         expect(next).toBeGreaterThanOrEqual(0)
@@ -155,8 +155,8 @@ describe("decayConfidenceFp", () => {
     )
   })
 
-  it("is unconditionally non-increasing", () => {
-    fc.assert(
+  it("is unconditionally non-increasing", async () => {
+    await fc.assert(
       fc.property(alphaFp, confFp, floorFp, (alpha, conf, floor) => {
         expect(decayConfidenceFp(alpha, conf, floor)).toBeLessThanOrEqual(conf)
       }),
@@ -164,8 +164,8 @@ describe("decayConfidenceFp", () => {
     )
   })
 
-  it("respects the floor from at or above it", () => {
-    fc.assert(
+  it("respects the floor from at or above it", async () => {
+    await fc.assert(
       fc.property(alphaFp, confFp, floorFp, (alpha, conf, floor) => {
         if (conf < floor) return
         expect(decayConfidenceFp(alpha, conf, floor)).toBeGreaterThanOrEqual(floor)
@@ -174,8 +174,8 @@ describe("decayConfidenceFp", () => {
     )
   })
 
-  it("never rehabilitates a claim already below the floor", () => {
-    fc.assert(
+  it("never rehabilitates a claim already below the floor", async () => {
+    await fc.assert(
       fc.property(alphaFp, confFp, floorFp, (alpha, conf, floor) => {
         if (conf >= floor) return
         expect(decayConfidenceFp(alpha, conf, floor)).toBe(conf)
@@ -184,8 +184,8 @@ describe("decayConfidenceFp", () => {
     )
   })
 
-  it("is a fixed point at alpha 0 and snaps to the floor at alpha SCALE", () => {
-    fc.assert(
+  it("is a fixed point at alpha 0 and snaps to the floor at alpha SCALE", async () => {
+    await fc.assert(
       fc.property(confFp, floorFp, (conf, floor) => {
         expect(decayConfidenceFp(0, conf, floor)).toBe(conf)
         expect(decayConfidenceFp(SCALE, conf, floor)).toBe(Math.min(conf, floor))
@@ -194,8 +194,8 @@ describe("decayConfidenceFp", () => {
     )
   })
 
-  it("is idempotent once it reaches the floor", () => {
-    fc.assert(
+  it("is idempotent once it reaches the floor", async () => {
+    await fc.assert(
       fc.property(alphaFp, floorFp, (alpha, floor) => {
         expect(decayConfidenceFp(alpha, floor, floor)).toBe(floor)
       }),
@@ -205,8 +205,8 @@ describe("decayConfidenceFp", () => {
 })
 
 describe("decayConfidenceNFp", () => {
-  it("equals the step-wise loop for any cycle count", () => {
-    fc.assert(
+  it("equals the step-wise loop for any cycle count", async () => {
+    await fc.assert(
       fc.property(
         alphaFp,
         confFp,
@@ -224,8 +224,8 @@ describe("decayConfidenceNFp", () => {
     )
   })
 
-  it("treats a non-positive cycle count as a no-op, so a phase re-run is idempotent", () => {
-    fc.assert(
+  it("treats a non-positive cycle count as a no-op, so a phase re-run is idempotent", async () => {
+    await fc.assert(
       fc.property(alphaFp, confFp, floorFp, fc.integer({ min: -5, max: 0 }), (a, c, f, cycles) => {
         expect(decayConfidenceNFp(a, c, f, cycles)).toBe(c)
       }),
@@ -233,8 +233,8 @@ describe("decayConfidenceNFp", () => {
     )
   })
 
-  it("is monotone in the cycle count", () => {
-    fc.assert(
+  it("is monotone in the cycle count", async () => {
+    await fc.assert(
       fc.property(
         alphaFp,
         confFp,
@@ -253,8 +253,8 @@ describe("decayConfidenceNFp", () => {
 })
 
 describe("decayConfidence in the [0, 1] float space", () => {
-  it("stays in [0, 1] and never rises", () => {
-    fc.assert(
+  it("stays in [0, 1] and never rises", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0, max: 1, noNaN: true }),
         fc.double({ min: 0, max: 1, noNaN: true }),
@@ -279,8 +279,8 @@ describe("decayConfidence in the [0, 1] float space", () => {
     expect(confidence).toBeCloseTo(DEFAULT_CONFIDENCE_FLOOR, 4)
   })
 
-  it("agrees with the folded form over N cycles", () => {
-    fc.assert(
+  it("agrees with the folded form over N cycles", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0, max: 1, noNaN: true }),
         fc.integer({ min: 0, max: 30 }),
@@ -303,8 +303,8 @@ describe("commit-worthiness", () => {
     expect(isCommittableConfidenceChange(0.9, 0.895)).toBe(true)
   })
 
-  it("is symmetric in the two values", () => {
-    fc.assert(
+  it("is symmetric in the two values", async () => {
+    await fc.assert(
       fc.property(
         fc.double({ min: 0, max: 1, noNaN: true }),
         fc.double({ min: 0, max: 1, noNaN: true }),

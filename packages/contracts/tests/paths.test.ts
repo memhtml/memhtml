@@ -1,4 +1,4 @@
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -42,8 +42,8 @@ const memoryPath = fc
 const year = fc.integer({ min: 1970, max: 9999 })
 
 describe("normalizePath", () => {
-  it("is idempotent", () => {
-    fc.assert(
+  it("is idempotent", async () => {
+    await fc.assert(
       fc.property(fc.string(), (raw) => {
         const once = normalizePath(raw)
         expect(normalizePath(once)).toBe(once)
@@ -89,8 +89,8 @@ describe("normalizePath", () => {
 })
 
 describe("archive path algebra", () => {
-  it("originalPathFor inverts archivePathFor for every path and year", () => {
-    fc.assert(
+  it("originalPathFor inverts archivePathFor for every path and year", async () => {
+    await fc.assert(
       fc.property(memoryPath, year, (path, y) => {
         expect(originalPathFor(archivePathFor(path, y))).toBe(path)
       }),
@@ -98,8 +98,8 @@ describe("archive path algebra", () => {
     )
   })
 
-  it("recovers the year it was archived under", () => {
-    fc.assert(
+  it("recovers the year it was archived under", async () => {
+    await fc.assert(
       fc.property(memoryPath, year, (path, y) => {
         expect(archiveYearOf(archivePathFor(path, y))).toBe(y)
       }),
@@ -107,8 +107,8 @@ describe("archive path algebra", () => {
     )
   })
 
-  it("is injective: two distinct (path, year) pairs never collide", () => {
-    fc.assert(
+  it("is injective: two distinct (path, year) pairs never collide", async () => {
+    await fc.assert(
       fc.property(memoryPath, memoryPath, year, year, (a, b, ya, yb) => {
         if (a === b && ya === yb) return
         expect(archivePathFor(a, ya)).not.toBe(archivePathFor(b, yb))
@@ -131,8 +131,8 @@ describe("archive path algebra", () => {
     expect(archiveYearOf("areas/oncall/a.html")).toBeUndefined()
   })
 
-  it("lands every archived path in the archive bucket", () => {
-    fc.assert(
+  it("lands every archived path in the archive bucket", async () => {
+    await fc.assert(
       fc.property(memoryPath, year, (path, y) => {
         const archived = archivePathFor(path, y)
         expect(paraBucketOf(archived)).toBe("archive")
@@ -163,8 +163,8 @@ describe("archive generation slots", () => {
     )
   })
 
-  it("inverts archivePathFor for every path, year, and generation", () => {
-    fc.assert(
+  it("inverts archivePathFor for every path, year, and generation", async () => {
+    await fc.assert(
       fc.property(memoryPath, year, generation, (path, y, n) => {
         const slot = archivePathFor(path, y, n)
         expect(originalPathFor(slot)).toBe(path)
@@ -177,8 +177,8 @@ describe("archive generation slots", () => {
     )
   })
 
-  it("is injective over (path, year, generation), so no two archivings share a slot", () => {
-    fc.assert(
+  it("is injective over (path, year, generation), so no two archivings share a slot", async () => {
+    await fc.assert(
       fc.property(
         memoryPath,
         memoryPath,
@@ -230,8 +230,8 @@ describe("archive generation slots", () => {
     )
   })
 
-  it("archiveSlotFor never answers a held slot, and always one that maps back to the path", () => {
-    fc.assert(
+  it("archiveSlotFor never answers a held slot, and always one that maps back to the path", async () => {
+    await fc.assert(
       fc.property(memoryPath, year, fc.array(generation, { maxLength: 8 }), (path, y, taken) => {
         const held = new Set(taken.map((n) => archivePathFor(path, y, n)))
         const slot = archiveSlotFor(path, y, (candidate) => held.has(candidate))
@@ -243,7 +243,7 @@ describe("archive generation slots", () => {
     )
   })
 
-  it("compareArchivings orders a path's archivings by year, then generation, as numbers", () => {
+  it("compareArchivings orders a path's archivings by year, then generation, as numbers", async () => {
     const path = "areas/inbox/a-fact.html"
     // String order would put .10 before .9, and every generation before its own bare year.
     expect(
@@ -257,7 +257,7 @@ describe("archive generation slots", () => {
     ).toBeGreaterThan(0)
     expect(compareArchivings(archivePathFor(path, 2031, 3), archivePathFor(path, 2031, 3))).toBe(0)
     expect(compareArchivings(path, archivePathFor(path, 2031, 1))).toBeLessThan(0)
-    fc.assert(
+    await fc.assert(
       fc.property(
         memoryPath,
         fc.array(fc.tuple(year, generation), { minLength: 1, maxLength: 12 }),
@@ -303,8 +303,8 @@ describe("detected task paths", () => {
 })
 
 describe("isValidMemoryPath", () => {
-  it("accepts a bucket-rooted html path", () => {
-    fc.assert(
+  it("accepts a bucket-rooted html path", async () => {
+    await fc.assert(
       fc.property(memoryPath, (path) => {
         expect(isValidMemoryPath(path)).toBe(true)
       }),
@@ -323,13 +323,13 @@ describe("isValidMemoryPath", () => {
 })
 
 describe("memoryPathViolation", () => {
-  it("agrees with isValidMemoryPath on every path, in both directions", () => {
+  it("agrees with isValidMemoryPath on every path, in both directions", async () => {
     /**
      * The invariant that makes one of them the rule and the other a phrasing of it. A refusal that
      * quoted a reason for a path the predicate accepts would refuse a usable path, and a predicate
      * that rejected a path with no reason would refuse one with nothing to tell the caller.
      */
-    fc.assert(
+    await fc.assert(
       fc.property(fc.oneof(memoryPath, fc.string()), (path) => {
         expect(memoryPathViolation(path) === undefined).toBe(isValidMemoryPath(path))
       }),
@@ -409,8 +409,8 @@ describe("activeRecordPathViolation", () => {
     )
   })
 
-  it("refuses every archive path the archive mapping produces", () => {
-    fc.assert(
+  it("refuses every archive path the archive mapping produces", async () => {
+    await fc.assert(
       fc.property(memoryPath, year, (path, y) => {
         expect(activeRecordPathViolation(archivePathFor(path, y))).toMatch(/^already archived at /)
       }),
@@ -420,8 +420,8 @@ describe("activeRecordPathViolation", () => {
 })
 
 describe("placementFor", () => {
-  it("is total and always yields a directory rooted in a PARA bucket", () => {
-    fc.assert(
+  it("is total and always yields a directory rooted in a PARA bucket", async () => {
+    await fc.assert(
       fc.property(placement, (input) => {
         const directory = placementFor(input)
         expect(directory.length).toBeGreaterThan(0)
@@ -443,8 +443,8 @@ describe("placementFor", () => {
     expect(placementFor({ path: "notes/a.txt", memoryType: "episodic" })).toBe(INBOX_DIR)
   })
 
-  it("routes an arc to areas/arcs regardless of workspace or entities", () => {
-    fc.assert(
+  it("routes an arc to areas/arcs regardless of workspace or entities", async () => {
+    await fc.assert(
       fc.property(placement, (input) => {
         expect(placementFor({ ...input, path: undefined, memoryType: "arc" })).toBe(ARCS_DIR)
       }),
@@ -484,8 +484,8 @@ describe("placementFor", () => {
     ).toBe(PEOPLE_DIR)
   })
 
-  it("no generated input lands in the people directory without a path naming it", () => {
-    fc.assert(
+  it("no generated input lands in the people directory without a path naming it", async () => {
+    await fc.assert(
       fc.property(placement, (input) => {
         const dir = placementFor({ ...input, path: undefined })
         expect(dir === PEOPLE_DIR || dir.startsWith(`${PEOPLE_DIR}/`)).toBe(false)
@@ -527,13 +527,13 @@ describe("placementFor", () => {
     expect(placementFor({ memoryType: "task", workspace: "" })).toBe(`${INBOX_DIR}/${TASKS_SUBDIR}`)
   })
 
-  it("keeps a task out of the people and topic directories, whatever it names", () => {
+  it("keeps a task out of the people and topic directories, whatever it names", async () => {
     /**
      * The rule sits ABOVE the person and tag rules, and that ordering is the assertion: a task
      * about a person is working state, and routing it into `resources/people/` would put a to-do
      * item in the durable identity surface a human hand-edits.
      */
-    fc.assert(
+    await fc.assert(
       fc.property(placement, (input) => {
         const directory = placementFor({ ...input, path: undefined, memoryType: "task" })
         expect(directory.endsWith(`/${TASKS_SUBDIR}`)).toBe(true)
@@ -570,8 +570,8 @@ describe("memoryPathFor", () => {
     ).toBe("resources/x/vip-drain-before-rollback.html")
   })
 
-  it("always produces a valid memory path", () => {
-    fc.assert(
+  it("always produces a valid memory path", async () => {
+    await fc.assert(
       fc.property(placement, fc.string({ maxLength: 120 }), (input, title) => {
         expect(isValidMemoryPath(memoryPathFor({ ...input, title, at }))).toBe(true)
       }),

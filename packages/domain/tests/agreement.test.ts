@@ -49,8 +49,8 @@ describe("frameGroupAgrees", () => {
     )
   })
 
-  it("a record always agrees with itself", () => {
-    fc.assert(
+  it("a record always agrees with itself", async () => {
+    await fc.assert(
       fc.property(
         fc.string(),
         fc.string(),

@@ -1,4 +1,4 @@
-import fc from "fast-check"
+import * as fc from "fast-check"
 import { describe, expect, it } from "vitest"
 
 import { blockTagInArticle, blockTagInRun } from "../src/block-tags.js"
@@ -375,8 +375,8 @@ describe("proseParagraphs", () => {
     )
   })
 
-  it("plans the paragraphs the template renders, so reading the plan reads the file", () => {
-    fc.assert(
+  it("plans the paragraphs the template renders, so reading the plan reads the file", async () => {
+    await fc.assert(
       fc.property(prose, fc.array(prose, { maxLength: 4 }), (claim, body) => {
         const planned = proseParagraphs(claim, body)
           .map((paragraph) =>
